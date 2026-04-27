@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>NEURAL_COMMAND // COMMAND CENTER</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;family=Space+Grotesk:wght@600&amp;family=JetBrains+Mono:wght@500&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#00723f",
+            "on-secondary-fixed": "#00210e",
+            "outline": "#859399",
+            "on-primary-fixed": "#001f28",
+            "on-tertiary-fixed-variant": "#930010",
+            "on-secondary-fixed-variant": "#00522c",
+            "on-surface": "#e5e2e3",
+            "secondary-container": "#27ff97",
+            "surface-container-lowest": "#0e0e0f",
+            "tertiary-fixed-dim": "#ffb3ac",
+            "primary-fixed-dim": "#4cd6ff",
+            "background": "#131314",
+            "error-container": "#93000a",
+            "surface-bright": "#3a393a",
+            "tertiary-fixed": "#ffdad6",
+            "secondary-fixed": "#5bffa1",
+            "on-primary-fixed-variant": "#004e60",
+            "on-error-container": "#ffdad6",
+            "tertiary": "#ffd1cd",
+            "tertiary-container": "#ffaaa2",
+            "surface-container-low": "#1c1b1c",
+            "surface": "#131314",
+            "on-surface-variant": "#bbc9cf",
+            "surface-container-high": "#2a2a2b",
+            "on-secondary": "#00391d",
+            "primary": "#a4e6ff",
+            "inverse-on-surface": "#313031",
+            "on-primary-container": "#00566a",
+            "on-tertiary-container": "#a10012",
+            "surface-container-highest": "#353436",
+            "inverse-surface": "#e5e2e3",
+            "on-error": "#690005",
+            "on-tertiary-fixed": "#410003",
+            "secondary-fixed-dim": "#00e383",
+            "surface-tint": "#4cd6ff",
+            "secondary": "#f5fff3",
+            "error": "#ffb4ab",
+            "primary-container": "#00d1ff",
+            "surface-container": "#201f20",
+            "surface-dim": "#131314",
+            "on-tertiary": "#680008",
+            "on-primary": "#003543",
+            "surface-variant": "#353436",
+            "outline-variant": "#3c494e",
+            "inverse-primary": "#00677f",
+            "primary-fixed": "#b7eaff",
+            "on-background": "#e5e2e3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "16px",
+            "unit": "4px",
+            "margin": "24px",
+            "container-padding": "32px"
+          },
+          "fontFamily": {
+            "body-main": ["Inter"],
+            "display-lg": ["Inter"],
+            "label-caps": ["Space Grotesk"],
+            "data-point": ["JetBrains Mono"],
+            "headline-md": ["Inter"]
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    .glass-panel {
+      background: rgba(10, 10, 11, 0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 209, 255, 0.15);
+    }
+
+    .glow-cyan {
+      box-shadow: 0 0 15px rgba(0, 209, 255, 0.2);
+    }
+
+    .scanline {
+      background: linear-gradient(to bottom, transparent 50%, rgba(0, 209, 255, 0.05) 50%);
+      background-size: 100% 4px;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-[#0A0A0B] text-on-surface font-body-main selection:bg-primary-container selection:text-on-primary-container overflow-hidden h-screen">
+  <!-- TopNavBar -->
+  <header
+    class="fixed top-0 left-0 w-full z-50 flex items-center px-6 h-16 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-[#00D1FF]/30">
+    <!-- Logo: pinned left -->
+    <span
+      class="text-xl font-black tracking-tighter text-[#00D1FF] drop-shadow-[0_0_8px_rgba(0,209,255,0.5)] shrink-0">NEURAL_COMMAND</span>
+    <!-- Nav: absolutely centered -->
+    <nav
+      class="hidden md:flex absolute left-1/2 -translate-x-1/2 gap-5 font-inter tracking-tight uppercase text-[11px] font-bold">
+      <a class="text-[#00D1FF] border-b-2 border-[#00D1FF] pb-1 whitespace-nowrap" href="command_center.html">Command
+        Center</a>
+      <a class="text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap"
+        href="What-If_Lab.html">What-If Lab</a>
+      <a class="text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap"
+        href="signal_intel.html">Signal Intel</a>
+      <a class="text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap"
+        href="deep-dive.html">Deep-Dive</a>
+      <a class="text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap"
+        href="instant_scoring.html">Instant Scoring</a>
+      <a class="text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap"
+        href="mobile_gateway.html">Gateway</a>
+      <a class="text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap"
+        href="A-B_compare.html">A/B Arena</a>
+    </nav>
+    <!-- Icons: pinned right -->
+    <div class="ml-auto flex items-center gap-4 text-[#00D1FF]">
+      <span
+        class="material-symbols-outlined cursor-pointer hover:opacity-80 active:scale-95 transition-all">online_prediction</span>
+      <span
+        class="material-symbols-outlined cursor-pointer hover:opacity-80 active:scale-95 transition-all">schedule</span>
+      <span
+        class="material-symbols-outlined cursor-pointer hover:opacity-80 active:scale-95 transition-all">settings</span>
+    </div>
+  </header>
+  <!-- SideNavBar -->
+  <aside
+    class="fixed left-0 top-16 bottom-0 z-40 flex flex-col py-4 bg-[#0A0A0B]/90 backdrop-blur-2xl border-r border-[#00D1FF]/20 w-20 hover:w-64 transition-all duration-300 group overflow-hidden">
+    <div class="px-6 mb-8 whitespace-nowrap">
+      <div class="text-lg font-black text-[#00D1FF]">REPA ENGINE</div>
+      <div class="font-mono text-[10px] uppercase tracking-widest text-slate-400 opacity-60">V2.4 TACTICAL</div>
+    </div>
+    <div class="flex-1 space-y-2">
+      <a href="command_center.html"
+        class="flex items-center gap-4 px-6 py-3 bg-[#00D1FF]/10 text-[#00D1FF] border-l-2 border-[#00D1FF] cursor-pointer">
+        <span class="material-symbols-outlined" data-icon="dashboard_customize">dashboard_customize</span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Command
+          Center</span>
+      </a>
+      <a href="What-If_Lab.html"
+        class="flex items-center gap-4 px-6 py-3 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all cursor-pointer">
+        <span class="material-symbols-outlined" data-icon="science">science</span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">What-If
+          Lab</span>
+      </a>
+      <a href="signal_intel.html"
+        class="flex items-center gap-4 px-6 py-3 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all cursor-pointer">
+        <span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Signal
+          Intel</span>
+      </a>
+      <a href="deep-dive.html"
+        class="flex items-center gap-4 px-6 py-3 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all cursor-pointer">
+        <span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Deep-Dive</span>
+      </a>
+      <a href="instant_scoring.html"
+        class="flex items-center gap-4 px-6 py-3 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all cursor-pointer">
+        <span class="material-symbols-outlined" data-icon="biotech">biotech</span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Instant
+          Scoring</span>
+      </a>
+      <a href="mobile_gateway.html"
+        class="flex items-center gap-4 px-6 py-3 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all cursor-pointer">
+        <span class="material-symbols-outlined" data-icon="qr_code_scanner">qr_code_scanner</span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Gateway</span>
+      </a>
+      <a href="A-B_compare.html"
+        class="flex items-center gap-4 px-6 py-3 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all cursor-pointer">
+        <span class="material-symbols-outlined" data-icon="swords">swords</span>
+        <span
+          class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">A/B
+          Arena</span>
+      </a>
+    </div>
+    <div class="px-6 py-4 mt-auto">
+      <div
+        class="w-8 h-8 rounded bg-primary-container/20 border border-primary-container flex items-center justify-center">
+        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+      </div>
+    </div>
+  </aside>
+  <!-- Main Canvas -->
+  <main class="ml-20 mt-16 p-8 h-[calc(100vh-6rem)] overflow-y-auto scanline">
+    <div class="max-w-[1600px] mx-auto grid grid-cols-12 gap-6">
+      <!-- Hero Gauge Section -->
+      <section class="col-span-12 lg:col-span-8 flex flex-col gap-6">
+        <!-- Large Live Gauge Card -->
+        <div class="glass-panel p-8 rounded-lg relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-[#00D1FF]"></div>
+          <div class="flex justify-between items-start mb-12">
+            <div>
+              <h2 class="text-[#00D1FF] font-label-caps text-[12px] uppercase tracking-widest mb-1">Live Engagement
+                Prediction</h2>
+              <p class="text-slate-400 text-sm font-mono" data-repa="command-latency" id="command-center-latency">
+                CORE_LATENCY: 12ms // SYNC: ACTIVE</p>
+            </div>
+            <div class="text-right">
+              <span
+                class="inline-block px-2 py-1 bg-[#00D1FF]/10 text-[#00D1FF] border border-[#00D1FF]/30 text-[10px] font-mono rounded">REALTIME_FEED</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-center justify-center py-10 relative">
+            <!-- Simulated Gauge SVG -->
+            <div class="relative w-72 h-72 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle class="text-slate-800" cx="144" cy="144" fill="transparent" r="130" stroke="currentColor"
+                  stroke-width="2"></circle>
+                <circle class="text-[#00D1FF]" cx="144" cy="144" fill="transparent" r="130" stroke="currentColor"
+                  stroke-dasharray="816" stroke-dashoffset="650" stroke-width="8"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-6xl font-black text-white tracking-tighter" data-repa="command-score">1.8%</span>
+                <span class="text-[#00D1FF] font-mono text-sm mt-2" data-repa="command-confidence">±0.2%
+                  CONFIDENCE</span>
+              </div>
+            </div>
+            <!-- AI Predictor Component -->
+            <div
+              class="mt-8 w-full max-w-md border border-[#00D1FF]/20 bg-[#00D1FF]/5 p-4 rounded text-center relative">
+              <div
+                class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#00D1FF] to-transparent opacity-50">
+              </div>
+              <p class="font-data-point text-[14px] text-white">PROBABILITY DENSITY: HIGH ACCURACY</p>
+              <div class="mt-2 flex justify-center gap-1">
+                <div class="w-1 h-4 bg-[#00D1FF]"></div>
+                <div class="w-1 h-4 bg-[#00D1FF]"></div>
+                <div class="w-1 h-4 bg-[#00D1FF]"></div>
+                <div class="w-1 h-4 bg-[#00D1FF]/30"></div>
+                <div class="w-1 h-4 bg-[#00D1FF]/30"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Live Prediction Sub-panel (populated by WebSocket replay ticks) -->
+          <div class="grid grid-cols-4 gap-3 mt-4 border-t border-[#00D1FF]/10 pt-4">
+            <div class="bg-slate-900/50 rounded border border-white/5 p-3 text-center">
+              <div class="font-mono text-[9px] text-slate-500 mb-1">ER_LOG</div>
+              <div class="font-data-point text-sm text-[#00D1FF]" data-repa="cmd-er-log">—</div>
+            </div>
+            <div class="bg-slate-900/50 rounded border border-white/5 p-3 text-center">
+              <div class="font-mono text-[9px] text-slate-500 mb-1">CURVE</div>
+              <div class="font-data-point text-[10px] text-primary-fixed-dim" data-repa="cmd-curve">—</div>
+            </div>
+            <div class="bg-slate-900/50 rounded border border-white/5 p-3 text-center">
+              <div class="font-mono text-[9px] text-slate-500 mb-1">CONF</div>
+              <div class="font-data-point text-sm text-secondary-container" data-repa="cmd-conf">—</div>
+            </div>
+            <div class="bg-slate-900/50 rounded border border-white/5 p-3 text-center">
+              <div class="font-mono text-[9px] text-slate-500 mb-1">BRAND</div>
+              <div class="font-data-point text-[10px] text-on-surface truncate" data-repa="cmd-brand-live">—</div>
+            </div>
+          </div>
+          <!-- Live interaction counters -->
+          <div class="grid grid-cols-3 gap-3 mt-3">
+            <div class="bg-slate-900/50 rounded border border-white/5 p-2 text-center">
+              <div class="font-mono text-[9px] text-slate-500">LIKES</div>
+              <div class="font-data-point text-xs text-on-surface" data-repa="cmd-likes">—</div>
+            </div>
+            <div class="bg-slate-900/50 rounded border border-white/5 p-2 text-center">
+              <div class="font-mono text-[9px] text-slate-500">REPOSTS</div>
+              <div class="font-data-point text-xs text-on-surface" data-repa="cmd-reposts">—</div>
+            </div>
+            <div class="bg-slate-900/50 rounded border border-white/5 p-2 text-center">
+              <div class="font-mono text-[9px] text-slate-500">COMMENTS</div>
+              <div class="font-data-point text-xs text-on-surface" data-repa="cmd-comments">—</div>
+            </div>
+          </div>
+        </div>
+        <!-- Real-time Prediction Curve -->
+        <div class="glass-panel p-6 rounded-lg relative">
+          <div class="absolute top-0 left-0 w-1 h-full bg-[#00D1FF]"></div>
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-white font-headline-md text-lg">48H Trajectory Analysis</h3>
+            <div class="flex items-center gap-4 text-[10px] font-mono">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-[2px] bg-[#00D1FF]"></span>
+                <span class="text-slate-400">PREDICTED</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+                <span class="text-slate-400">ACTUAL DATA</span>
+              </div>
+            </div>
+          </div>
+          <div class="h-64 w-full relative">
+            <!-- Live Trajectory Chart (populated by repa-app.js via WebSocket) -->
+            <svg class="w-full h-full overflow-visible" data-repa="cmd-trajectory-svg" viewbox="0 0 400 100"
+              preserveAspectRatio="none">
+              <!-- Grid lines -->
+              <line stroke="rgba(0, 209, 255, 0.05)" stroke-width="1" x1="0" x2="400" y1="25" y2="25"></line>
+              <line stroke="rgba(0, 209, 255, 0.05)" stroke-width="1" x1="0" x2="400" y1="50" y2="50"></line>
+              <line stroke="rgba(0, 209, 255, 0.05)" stroke-width="1" x1="0" x2="400" y1="75" y2="75"></line>
+              <!-- Static placeholder curve (overwritten by live JS) -->
+              <path class="drop-shadow-[0_0_8px_rgba(0,209,255,0.6)]" d="M0,95 Q100,80 200,55 T400,15" fill="none"
+                stroke="rgba(0,209,255,0.2)" stroke-width="2" stroke-dasharray="4 4"></path>
+              <!-- LIVE_WAITING label -->
+              <text x="200" y="55" text-anchor="middle" font-family="monospace" font-size="8"
+                fill="rgba(0,209,255,0.35)">AWAITING LIVE DATA…</text>
+            </svg>
+            <div
+              class="absolute bottom-0 left-0 w-full flex justify-between px-2 pt-4 border-t border-[#00D1FF]/10 font-mono text-[10px] text-slate-500">
+              <span>T-24</span><span>T-18</span><span>T-12</span><span>T-6</span><span>NOW</span><span>T+6</span><span>T+12</span>
+            </div>
+            <!-- Live confidence band label -->
+            <div class="absolute top-2 right-2 font-mono text-[9px] text-[#00D1FF]/50">BAND: <span
+                data-repa="cmd-confidence-band">—</span></div>
+          </div>
+        </div>
+      </section>
+      <!-- Side Panels — Architecture Aligned -->
+      <section class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+
+        <!-- 1) Data Pipeline Flow -->
+        <div class="glass-panel p-5 rounded-lg relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-[#00D1FF]"></div>
+          <h3 class="font-label-caps text-[11px] text-[#00D1FF] uppercase tracking-widest mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">account_tree</span> System Pipeline
+          </h3>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 group">
+              <div
+                class="w-7 h-7 rounded bg-[#00D1FF]/10 border border-[#00D1FF]/30 flex items-center justify-center shrink-0">
+                <span class="font-mono text-[10px] text-[#00D1FF] font-bold">C1</span></div>
+              <div class="flex-1 h-[1px] bg-[#00D1FF]/20 relative">
+                <div class="absolute inset-0 bg-gradient-to-r from-[#00D1FF]/60 to-transparent w-1/2 animate-pulse">
+                </div>
+              </div>
+              <span class="font-mono text-[9px] text-slate-400 shrink-0">DATA_PIPE</span>
+            </div>
+            <div class="flex items-center gap-2 group">
+              <div
+                class="w-7 h-7 rounded bg-[#00D1FF]/10 border border-[#00D1FF]/30 flex items-center justify-center shrink-0">
+                <span class="font-mono text-[10px] text-[#00D1FF] font-bold">C2</span></div>
+              <div class="flex-1 h-[1px] bg-[#00D1FF]/20 relative">
+                <div class="absolute inset-0 bg-gradient-to-r from-[#00D1FF]/60 to-transparent w-2/3 animate-pulse">
+                </div>
+              </div>
+              <span class="font-mono text-[9px] text-slate-400 shrink-0">FEATURES</span>
+            </div>
+            <div class="flex items-center gap-2 group">
+              <div
+                class="w-7 h-7 rounded bg-secondary-container/10 border border-secondary-container/30 flex items-center justify-center shrink-0">
+                <span class="font-mono text-[10px] text-secondary-container font-bold">C3</span></div>
+              <div class="flex-1 h-[1px] bg-secondary-container/20 relative">
+                <div
+                  class="absolute inset-0 bg-gradient-to-r from-secondary-container/60 to-transparent w-3/4 animate-pulse">
+                </div>
+              </div>
+              <span class="font-mono text-[9px] text-slate-400 shrink-0">ML_MODEL</span>
+            </div>
+            <div class="flex items-center gap-2 group">
+              <div
+                class="w-7 h-7 rounded bg-tertiary-container/10 border border-tertiary-container/30 flex items-center justify-center shrink-0">
+                <span class="font-mono text-[10px] text-tertiary-container font-bold">C4</span></div>
+              <div class="flex-1 h-[1px] bg-tertiary-container/20 relative">
+                <div
+                  class="absolute inset-0 bg-gradient-to-r from-tertiary-container/60 to-transparent w-1/2 animate-pulse">
+                </div>
+              </div>
+              <span class="font-mono text-[9px] text-slate-400 shrink-0">AGENTS</span>
+            </div>
+            <div class="flex items-center gap-2 group">
+              <div
+                class="w-7 h-7 rounded bg-primary-fixed-dim/10 border border-primary-fixed-dim/30 flex items-center justify-center shrink-0">
+                <span class="font-mono text-[10px] text-primary-fixed-dim font-bold">C5</span></div>
+              <div class="flex-1 h-[1px] bg-primary-fixed-dim/20 relative">
+                <div
+                  class="absolute inset-0 bg-gradient-to-r from-primary-fixed-dim/60 to-transparent w-full animate-pulse">
+                </div>
+              </div>
+              <span class="font-mono text-[9px] text-slate-400 shrink-0">API+WS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2) Multi-Agent Bayesian Blending -->
+        <div class="glass-panel p-5 rounded-lg relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-secondary-container"></div>
+          <h3
+            class="font-label-caps text-[11px] text-secondary-container uppercase tracking-widest mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">psychology</span> Agent Blending (α β γ)
+          </h3>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between mb-1"><span class="font-mono text-[10px] text-slate-400">α
+                  PRE_PUBLISH</span><span class="font-mono text-[10px] text-[#00D1FF]" data-repa="cmd-alpha">100%</span>
+              </div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-[#00D1FF] rounded-full transition-all duration-700" data-repa="cmd-alpha-bar"
+                  style="width:100%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="font-mono text-[10px] text-slate-400">β
+                  VELOCITY</span><span class="font-mono text-[10px] text-secondary-container"
+                  data-repa="cmd-beta">0%</span></div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-secondary-container rounded-full transition-all duration-700"
+                  data-repa="cmd-beta-bar" style="width:0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="font-mono text-[10px] text-slate-400">γ
+                  LIVE_SIGNAL</span><span class="font-mono text-[10px] text-tertiary-container"
+                  data-repa="cmd-gamma">0%</span></div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-tertiary-container rounded-full transition-all duration-700"
+                  data-repa="cmd-gamma-bar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+          <p class="font-mono text-[9px] text-slate-500 mt-3 border-t border-white/5 pt-2">final(t) = α×pre_pub +
+            β(t)×velocity + γ(t)×live</p>
+        </div>
+
+        <!-- 3) Model Performance -->
+        <div class="glass-panel p-5 rounded-lg relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-primary-fixed-dim"></div>
+          <h3
+            class="font-label-caps text-[11px] text-primary-fixed-dim uppercase tracking-widest mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">query_stats</span> Model Metrics (C3)
+          </h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-900/50 p-3 rounded border border-white/5">
+              <div class="font-mono text-[9px] text-slate-500 mb-1">RMSE</div>
+              <div class="font-data-point text-sm text-on-surface" data-repa="cmd-rmse">—</div>
+            </div>
+            <div class="bg-slate-900/50 p-3 rounded border border-white/5">
+              <div class="font-mono text-[9px] text-slate-500 mb-1">CURVE_ACC</div>
+              <div class="font-data-point text-sm text-secondary-container" data-repa="cmd-curve-acc">—</div>
+            </div>
+            <div class="bg-slate-900/50 p-3 rounded border border-white/5">
+              <div class="font-mono text-[9px] text-slate-500 mb-1">INFERENCE</div>
+              <div class="font-data-point text-sm text-on-surface" data-repa="cmd-inference">—</div>
+            </div>
+            <div class="bg-slate-900/50 p-3 rounded border border-white/5">
+              <div class="font-mono text-[9px] text-slate-500 mb-1">HEALTH</div>
+              <div class="font-data-point text-sm" data-repa="cmd-health-status">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4) Live Alert Feed -->
+        <div class="glass-panel p-5 rounded-lg relative overflow-hidden flex-1">
+          <div class="absolute top-0 left-0 w-1 h-full bg-error"></div>
+          <h3 class="font-label-caps text-[11px] text-error uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">sensors</span> Live Alerts
+          </h3>
+          <div class="space-y-2" id="cmd-alerts-feed">
+            <div class="text-slate-500 font-mono text-[10px]">Awaiting backend…</div>
+          </div>
+        </div>
+
+        <!-- 5) Live Dataset Feed (cleaned_social_media_dataset1.csv) -->
+        <div class="glass-panel p-5 rounded-lg relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-secondary-fixed"></div>
+          <h3
+            class="font-label-caps text-[11px] text-secondary-fixed uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">dataset</span> Live Dataset Sample
+            <span
+              class="ml-auto font-mono text-[9px] text-slate-600 font-normal">cleaned_social_media_dataset1.csv</span>
+          </h3>
+          <div id="cmd-dataset-feed" class="space-y-2 max-h-48 overflow-y-auto">
+            <div class="text-slate-500 font-mono text-[10px]">Loading real posts…</div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+  <!-- Footer -->
+  <footer
+    class="fixed bottom-0 left-0 w-full z-50 flex justify-between items-center px-8 h-8 bg-[#0A0A0B] border-t border-[#00D1FF]/30 font-mono text-[10px] font-medium text-[#00D1FF]">
+    <div class="flex items-center gap-6">
+      <span class="text-[#00D1FF] font-bold">REPA_AGENT_OS // SYSTEM_READY</span>
+      <div class="flex gap-4">
+        <span class="text-slate-600 hover:text-white transition-colors cursor-default">LATENCY: 24MS</span>
+        <span class="text-slate-600 hover:text-white transition-colors cursor-default">MODEL: V4-THETA</span>
+        <span class="text-slate-600 hover:text-white transition-colors cursor-default">AGENT_HEALTH: OPTIMAL</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-secondary-container glow-sm">●</span>
+      <span class="tracking-widest">ENCRYPTED_UP_LINK</span>
+    </div>
+  </footer>
+  <!-- FAB (Suppressed based on context: Details/Command Center) -->
+  <script src="repa-app.js" defer></script>
+</body>
+
+</html>

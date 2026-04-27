@@ -1,0 +1,209 @@
+2026-04-23 14:19:46,534 | INFO | data_loader | Loading Dataset 1 from: data/raw/Social_Media_Engagement_Dataset.csv
+2026-04-23 14:19:46,614 | INFO | data_loader | Dataset 1 loaded: 12,000 rows, 28 columns.
+2026-04-23 14:19:46,615 | INFO | data_loader | [Dataset1] Schema validation passed. 28 columns, 12,000 rows.
+2026-04-23 14:19:46,617 | INFO | data_loader |   Shape            : 12,000 rows × 28 cols
+2026-04-23 14:19:46,620 | WARNING | data_loader |   Null | mentions                             3,941 (32.8%)
+2026-04-23 14:19:46,654 | INFO | data_loader |   sentiment_score                     min=-1  mean=0.000553  max=1
+2026-04-23 14:19:46,654 | INFO | data_loader |   toxicity_score                      min=0  mean=0.504  max=1
+2026-04-23 14:19:46,655 | INFO | data_loader |   likes_count                         min=0  mean=2.49e+03  max=5e+03
+2026-04-23 14:19:46,656 | INFO | data_loader |   shares_count                        min=0  mean=1.01e+03  max=2e+03
+2026-04-23 14:19:46,656 | INFO | data_loader |   comments_count                      min=0  mean=504  max=1e+03
+2026-04-23 14:19:46,656 | INFO | data_loader |   impressions                         min=130  mean=4.98e+04  max=1e+05
+2026-04-23 14:19:46,656 | INFO | data_loader |   engagement_rate                     min=0.00188  mean=0.278  max=32.2
+2026-04-23 14:19:46,656 | INFO | data_loader |   user_past_sentiment_avg             min=-1  mean=0.00147  max=0.999
+2026-04-23 14:19:46,656 | INFO | data_loader | Loading Dataset 2 from: data/raw/cleaned_social_media_dataset1.csv
+2026-04-23 14:19:46,722 | INFO | data_loader | Dataset 2 loaded: 13,115 rows, 29 columns.
+2026-04-23 14:19:46,723 | INFO | data_loader | [Dataset2] Schema validation passed. 29 columns, 13,115 rows.
+2026-04-23 14:19:46,724 | INFO | data_loader |   Shape            : 13,115 rows × 29 cols
+2026-04-23 14:19:46,727 | WARNING | data_loader |   Null | date                                 1,506 (11.5%)
+2026-04-23 14:19:46,727 | WARNING | data_loader |   Null | repost_account_name                      1 (0.0%)
+2026-04-23 14:19:46,727 | WARNING | data_loader |   Null | year                                 1,506 (11.5%)
+2026-04-23 14:19:46,727 | WARNING | data_loader |   Null | month                                1,506 (11.5%)
+2026-04-23 14:19:46,770 | INFO | data_loader |   views                               min=0  mean=1.48e+05  max=5.31e+07
+2026-04-23 14:19:46,771 | INFO | data_loader |   repost                              min=0  mean=331  max=2.93e+05
+2026-04-23 14:19:46,771 | INFO | data_loader |   likes                               min=0  mean=1.4e+03  max=6.78e+05
+2026-04-23 14:19:46,771 | INFO | data_loader |   comments                            min=0  mean=39.9  max=3.2e+04
+2026-04-23 14:19:46,771 | INFO | data_loader |   joined_date                         min=2.01e+03  mean=2.01e+03  max=2.01e+03
+2026-04-23 14:19:46,771 | INFO | data_loader |   followers                           min=6.6e+04  mean=1.42e+06  max=9.5e+06
+2026-04-23 14:19:46,772 | INFO | data_loader |   following                           min=1  mean=654  max=4.61e+03
+2026-04-23 14:19:46,772 | INFO | data_loader |   has_image                           min=0  mean=0.762  max=1
+2026-04-23 14:19:46,774 | INFO | data_loader |   Dataset 1  :  12,000 rows | 5 platforms | 10 brands
+2026-04-23 14:19:46,776 | INFO | data_loader |                engagement_rate: mean=0.2781  max=32.2117
+2026-04-23 14:19:46,777 | INFO | data_loader |   Dataset 2  :  13,115 rows | X/Twitter only | 16 brands
+2026-04-23 14:19:46,779 | INFO | data_loader |                engagement_rate: mean=0.002215  max=1.152585
+2026-04-23 14:19:46,780 | INFO | data_loader |                Followers: min=66,000  mean=1,415,786  max=9,500,000
+2026-04-23 14:23:52,643 | INFO | data_loader | Loading Dataset 1 from: data/raw/Social_Media_Engagement_Dataset.csv
+2026-04-23 14:23:52,727 | INFO | data_loader | Dataset 1 loaded: 12,000 rows, 28 columns.
+2026-04-23 14:23:52,728 | INFO | data_loader | [Dataset1] Schema validation passed. 28 columns, 12,000 rows.
+2026-04-23 14:23:52,729 | INFO | data_loader |   Shape            : 12,000 rows × 28 cols
+2026-04-23 14:23:52,733 | WARNING | data_loader |   Null | mentions                             3,941 (32.8%)
+2026-04-23 14:23:52,769 | INFO | data_loader |   sentiment_score                     min=-1  mean=0.000553  max=1
+2026-04-23 14:23:52,769 | INFO | data_loader |   toxicity_score                      min=0  mean=0.504  max=1
+2026-04-23 14:23:52,769 | INFO | data_loader |   likes_count                         min=0  mean=2.49e+03  max=5e+03
+2026-04-23 14:23:52,770 | INFO | data_loader |   shares_count                        min=0  mean=1.01e+03  max=2e+03
+2026-04-23 14:23:52,770 | INFO | data_loader |   comments_count                      min=0  mean=504  max=1e+03
+2026-04-23 14:23:52,771 | INFO | data_loader |   impressions                         min=130  mean=4.98e+04  max=1e+05
+2026-04-23 14:23:52,771 | INFO | data_loader |   engagement_rate                     min=0.00188  mean=0.278  max=32.2
+2026-04-23 14:23:52,771 | INFO | data_loader |   user_past_sentiment_avg             min=-1  mean=0.00147  max=0.999
+2026-04-23 14:23:52,771 | INFO | data_loader | Loading Dataset 2 from: data/raw/cleaned_social_media_dataset1.csv
+2026-04-23 14:23:52,847 | INFO | data_loader | Dataset 2 loaded: 13,115 rows, 29 columns.
+2026-04-23 14:23:52,848 | INFO | data_loader | [Dataset2] Schema validation passed. 29 columns, 13,115 rows.
+2026-04-23 14:23:52,849 | INFO | data_loader |   Shape            : 13,115 rows × 29 cols
+2026-04-23 14:23:52,852 | WARNING | data_loader |   Null | date                                 1,506 (11.5%)
+2026-04-23 14:23:52,852 | WARNING | data_loader |   Null | repost_account_name                      1 (0.0%)
+2026-04-23 14:23:52,852 | WARNING | data_loader |   Null | year                                 1,506 (11.5%)
+2026-04-23 14:23:52,853 | WARNING | data_loader |   Null | month                                1,506 (11.5%)
+2026-04-23 14:23:52,896 | INFO | data_loader |   views                               min=0  mean=1.48e+05  max=5.31e+07
+2026-04-23 14:23:52,896 | INFO | data_loader |   repost                              min=0  mean=331  max=2.93e+05
+2026-04-23 14:23:52,896 | INFO | data_loader |   likes                               min=0  mean=1.4e+03  max=6.78e+05
+2026-04-23 14:23:52,897 | INFO | data_loader |   comments                            min=0  mean=39.9  max=3.2e+04
+2026-04-23 14:23:52,897 | INFO | data_loader |   joined_date                         min=2.01e+03  mean=2.01e+03  max=2.01e+03
+2026-04-23 14:23:52,897 | INFO | data_loader |   followers                           min=6.6e+04  mean=1.42e+06  max=9.5e+06
+2026-04-23 14:23:52,898 | INFO | data_loader |   following                           min=1  mean=654  max=4.61e+03
+2026-04-23 14:23:52,898 | INFO | data_loader |   has_image                           min=0  mean=0.762  max=1
+2026-04-23 14:23:52,900 | INFO | data_loader |   Dataset 1  :  12,000 rows | 5 platforms | 10 brands
+2026-04-23 14:23:52,903 | INFO | data_loader |                engagement_rate: mean=0.2781  max=32.2117
+2026-04-23 14:23:52,903 | INFO | data_loader |   Dataset 2  :  13,115 rows | X/Twitter only | 16 brands
+2026-04-23 14:23:52,905 | INFO | data_loader |                engagement_rate: mean=0.002215  max=1.152585
+2026-04-23 14:23:52,905 | INFO | data_loader |                Followers: min=66,000  mean=1,415,786  max=9,500,000
+2026-04-23 14:23:53,010 | WARNING | data_loader | pyarrow parquet write failed, retrying with fastparquet: DLL load failed while importing _fs: An Application Control policy has blocked this file.
+2026-04-23 14:26:09,713 | INFO | data_loader | Loading Dataset 1 from: data/raw/Social_Media_Engagement_Dataset.csv
+2026-04-23 14:26:09,793 | INFO | data_loader | Dataset 1 loaded: 12,000 rows, 28 columns.
+2026-04-23 14:26:09,794 | INFO | data_loader | [Dataset1] Schema validation passed. 28 columns, 12,000 rows.
+2026-04-23 14:26:09,796 | INFO | data_loader |   Shape            : 12,000 rows × 28 cols
+2026-04-23 14:26:09,798 | WARNING | data_loader |   Null | mentions                             3,941 (32.8%)
+2026-04-23 14:26:09,832 | INFO | data_loader |   sentiment_score                     min=-1  mean=0.000553  max=1
+2026-04-23 14:26:09,833 | INFO | data_loader |   toxicity_score                      min=0  mean=0.504  max=1
+2026-04-23 14:26:09,833 | INFO | data_loader |   likes_count                         min=0  mean=2.49e+03  max=5e+03
+2026-04-23 14:26:09,833 | INFO | data_loader |   shares_count                        min=0  mean=1.01e+03  max=2e+03
+2026-04-23 14:26:09,833 | INFO | data_loader |   comments_count                      min=0  mean=504  max=1e+03
+2026-04-23 14:26:09,834 | INFO | data_loader |   impressions                         min=130  mean=4.98e+04  max=1e+05
+2026-04-23 14:26:09,834 | INFO | data_loader |   engagement_rate                     min=0.00188  mean=0.278  max=32.2
+2026-04-23 14:26:09,834 | INFO | data_loader |   user_past_sentiment_avg             min=-1  mean=0.00147  max=0.999
+2026-04-23 14:26:09,835 | INFO | data_loader | Loading Dataset 2 from: data/raw/cleaned_social_media_dataset1.csv
+2026-04-23 14:26:09,904 | INFO | data_loader | Dataset 2 loaded: 13,115 rows, 29 columns.
+2026-04-23 14:26:09,905 | INFO | data_loader | [Dataset2] Schema validation passed. 29 columns, 13,115 rows.
+2026-04-23 14:26:09,906 | INFO | data_loader |   Shape            : 13,115 rows × 29 cols
+2026-04-23 14:26:09,908 | WARNING | data_loader |   Null | date                                 1,506 (11.5%)
+2026-04-23 14:26:09,908 | WARNING | data_loader |   Null | repost_account_name                      1 (0.0%)
+2026-04-23 14:26:09,908 | WARNING | data_loader |   Null | year                                 1,506 (11.5%)
+2026-04-23 14:26:09,908 | WARNING | data_loader |   Null | month                                1,506 (11.5%)
+2026-04-23 14:26:09,949 | INFO | data_loader |   views                               min=0  mean=1.48e+05  max=5.31e+07
+2026-04-23 14:26:09,949 | INFO | data_loader |   repost                              min=0  mean=331  max=2.93e+05
+2026-04-23 14:26:09,950 | INFO | data_loader |   likes                               min=0  mean=1.4e+03  max=6.78e+05
+2026-04-23 14:26:09,950 | INFO | data_loader |   comments                            min=0  mean=39.9  max=3.2e+04
+2026-04-23 14:26:09,950 | INFO | data_loader |   joined_date                         min=2.01e+03  mean=2.01e+03  max=2.01e+03
+2026-04-23 14:26:09,950 | INFO | data_loader |   followers                           min=6.6e+04  mean=1.42e+06  max=9.5e+06
+2026-04-23 14:26:09,950 | INFO | data_loader |   following                           min=1  mean=654  max=4.61e+03
+2026-04-23 14:26:09,951 | INFO | data_loader |   has_image                           min=0  mean=0.762  max=1
+2026-04-23 14:26:09,953 | INFO | data_loader |   Dataset 1  :  12,000 rows | 5 platforms | 10 brands
+2026-04-23 14:26:09,955 | INFO | data_loader |                engagement_rate: mean=0.2781  max=32.2117
+2026-04-23 14:26:09,956 | INFO | data_loader |   Dataset 2  :  13,115 rows | X/Twitter only | 16 brands
+2026-04-23 14:26:09,957 | INFO | data_loader |                engagement_rate: mean=0.002215  max=1.152585
+2026-04-23 14:26:09,958 | INFO | data_loader |                Followers: min=66,000  mean=1,415,786  max=9,500,000
+2026-04-23 14:26:10,070 | WARNING | data_loader | pyarrow parquet write failed, retrying with fastparquet: DLL load failed while importing _fs: An Application Control policy has blocked this file.
+2026-04-23 14:29:31,491 | INFO | data_loader | Loading Dataset 1 from: data/raw/Social_Media_Engagement_Dataset.csv
+2026-04-23 14:29:31,572 | INFO | data_loader | Dataset 1 loaded: 12,000 rows, 28 columns.
+2026-04-23 14:29:31,573 | INFO | data_loader | [Dataset1] Schema validation passed. 28 columns, 12,000 rows.
+2026-04-23 14:29:31,574 | INFO | data_loader |   Shape            : 12,000 rows × 28 cols
+2026-04-23 14:29:31,577 | WARNING | data_loader |   Null | mentions                             3,941 (32.8%)
+2026-04-23 14:29:31,613 | INFO | data_loader |   sentiment_score                     min=-1  mean=0.000553  max=1
+2026-04-23 14:29:31,613 | INFO | data_loader |   toxicity_score                      min=0  mean=0.504  max=1
+2026-04-23 14:29:31,613 | INFO | data_loader |   likes_count                         min=0  mean=2.49e+03  max=5e+03
+2026-04-23 14:29:31,614 | INFO | data_loader |   shares_count                        min=0  mean=1.01e+03  max=2e+03
+2026-04-23 14:29:31,614 | INFO | data_loader |   comments_count                      min=0  mean=504  max=1e+03
+2026-04-23 14:29:31,614 | INFO | data_loader |   impressions                         min=130  mean=4.98e+04  max=1e+05
+2026-04-23 14:29:31,614 | INFO | data_loader |   engagement_rate                     min=0.00188  mean=0.278  max=32.2
+2026-04-23 14:29:31,615 | INFO | data_loader |   user_past_sentiment_avg             min=-1  mean=0.00147  max=0.999
+2026-04-23 14:29:31,615 | INFO | data_loader | Loading Dataset 2 from: data/raw/cleaned_social_media_dataset1.csv
+2026-04-23 14:29:31,684 | INFO | data_loader | Dataset 2 loaded: 13,115 rows, 29 columns.
+2026-04-23 14:29:31,685 | INFO | data_loader | [Dataset2] Schema validation passed. 29 columns, 13,115 rows.
+2026-04-23 14:29:31,687 | INFO | data_loader |   Shape            : 13,115 rows × 29 cols
+2026-04-23 14:29:31,689 | WARNING | data_loader |   Null | date                                 1,506 (11.5%)
+2026-04-23 14:29:31,689 | WARNING | data_loader |   Null | repost_account_name                      1 (0.0%)
+2026-04-23 14:29:31,689 | WARNING | data_loader |   Null | year                                 1,506 (11.5%)
+2026-04-23 14:29:31,690 | WARNING | data_loader |   Null | month                                1,506 (11.5%)
+2026-04-23 14:29:31,732 | INFO | data_loader |   views                               min=0  mean=1.48e+05  max=5.31e+07
+2026-04-23 14:29:31,732 | INFO | data_loader |   repost                              min=0  mean=331  max=2.93e+05
+2026-04-23 14:29:31,733 | INFO | data_loader |   likes                               min=0  mean=1.4e+03  max=6.78e+05
+2026-04-23 14:29:31,733 | INFO | data_loader |   comments                            min=0  mean=39.9  max=3.2e+04
+2026-04-23 14:29:31,733 | INFO | data_loader |   joined_date                         min=2.01e+03  mean=2.01e+03  max=2.01e+03
+2026-04-23 14:29:31,733 | INFO | data_loader |   followers                           min=6.6e+04  mean=1.42e+06  max=9.5e+06
+2026-04-23 14:29:31,734 | INFO | data_loader |   following                           min=1  mean=654  max=4.61e+03
+2026-04-23 14:29:31,734 | INFO | data_loader |   has_image                           min=0  mean=0.762  max=1
+2026-04-23 14:29:31,736 | INFO | data_loader |   Dataset 1  :  12,000 rows | 5 platforms | 10 brands
+2026-04-23 14:29:31,739 | INFO | data_loader |                engagement_rate: mean=0.2781  max=32.2117
+2026-04-23 14:29:31,739 | INFO | data_loader |   Dataset 2  :  13,115 rows | X/Twitter only | 16 brands
+2026-04-23 14:29:31,742 | INFO | data_loader |                engagement_rate: mean=0.002215  max=1.152585
+2026-04-23 14:29:31,742 | INFO | data_loader |                Followers: min=66,000  mean=1,415,786  max=9,500,000
+2026-04-23 14:29:31,840 | WARNING | data_loader | pyarrow parquet write failed, retrying with fastparquet: DLL load failed while importing _fs: An Application Control policy has blocked this file.
+2026-04-23 14:34:47,151 | INFO | data_loader | Loading Dataset 1 from: data/raw/Social_Media_Engagement_Dataset.csv
+2026-04-23 14:34:47,233 | INFO | data_loader | Dataset 1 loaded: 12,000 rows, 28 columns.
+2026-04-23 14:34:47,233 | INFO | data_loader | [Dataset1] Schema validation passed. 28 columns, 12,000 rows.
+2026-04-23 14:34:47,235 | INFO | data_loader |   Shape            : 12,000 rows × 28 cols
+2026-04-23 14:34:47,238 | WARNING | data_loader |   Null | mentions                             3,941 (32.8%)
+2026-04-23 14:34:47,270 | INFO | data_loader |   sentiment_score                     min=-1  mean=0.000553  max=1
+2026-04-23 14:34:47,270 | INFO | data_loader |   toxicity_score                      min=0  mean=0.504  max=1
+2026-04-23 14:34:47,271 | INFO | data_loader |   likes_count                         min=0  mean=2.49e+03  max=5e+03
+2026-04-23 14:34:47,271 | INFO | data_loader |   shares_count                        min=0  mean=1.01e+03  max=2e+03
+2026-04-23 14:34:47,271 | INFO | data_loader |   comments_count                      min=0  mean=504  max=1e+03
+2026-04-23 14:34:47,271 | INFO | data_loader |   impressions                         min=130  mean=4.98e+04  max=1e+05
+2026-04-23 14:34:47,272 | INFO | data_loader |   engagement_rate                     min=0.00188  mean=0.278  max=32.2
+2026-04-23 14:34:47,272 | INFO | data_loader |   user_past_sentiment_avg             min=-1  mean=0.00147  max=0.999
+2026-04-23 14:34:47,272 | INFO | data_loader | Loading Dataset 2 from: data/raw/cleaned_social_media_dataset1.csv
+2026-04-23 14:34:47,341 | INFO | data_loader | Dataset 2 loaded: 13,115 rows, 29 columns.
+2026-04-23 14:34:47,341 | INFO | data_loader | [Dataset2] Schema validation passed. 29 columns, 13,115 rows.
+2026-04-23 14:34:47,343 | INFO | data_loader |   Shape            : 13,115 rows × 29 cols
+2026-04-23 14:34:47,345 | WARNING | data_loader |   Null | date                                 1,506 (11.5%)
+2026-04-23 14:34:47,345 | WARNING | data_loader |   Null | repost_account_name                      1 (0.0%)
+2026-04-23 14:34:47,346 | WARNING | data_loader |   Null | year                                 1,506 (11.5%)
+2026-04-23 14:34:47,346 | WARNING | data_loader |   Null | month                                1,506 (11.5%)
+2026-04-23 14:34:47,389 | INFO | data_loader |   views                               min=0  mean=1.48e+05  max=5.31e+07
+2026-04-23 14:34:47,389 | INFO | data_loader |   repost                              min=0  mean=331  max=2.93e+05
+2026-04-23 14:34:47,390 | INFO | data_loader |   likes                               min=0  mean=1.4e+03  max=6.78e+05
+2026-04-23 14:34:47,390 | INFO | data_loader |   comments                            min=0  mean=39.9  max=3.2e+04
+2026-04-23 14:34:47,390 | INFO | data_loader |   joined_date                         min=2.01e+03  mean=2.01e+03  max=2.01e+03
+2026-04-23 14:34:47,390 | INFO | data_loader |   followers                           min=6.6e+04  mean=1.42e+06  max=9.5e+06
+2026-04-23 14:34:47,391 | INFO | data_loader |   following                           min=1  mean=654  max=4.61e+03
+2026-04-23 14:34:47,391 | INFO | data_loader |   has_image                           min=0  mean=0.762  max=1
+2026-04-23 14:34:47,393 | INFO | data_loader |   Dataset 1  :  12,000 rows | 5 platforms | 10 brands
+2026-04-23 14:34:47,396 | INFO | data_loader |                engagement_rate: mean=0.2781  max=32.2117
+2026-04-23 14:34:47,397 | INFO | data_loader |   Dataset 2  :  13,115 rows | X/Twitter only | 16 brands
+2026-04-23 14:34:47,399 | INFO | data_loader |                engagement_rate: mean=0.002215  max=1.152585
+2026-04-23 14:34:47,399 | INFO | data_loader |                Followers: min=66,000  mean=1,415,786  max=9,500,000
+2026-04-23 14:34:47,500 | WARNING | data_loader | pyarrow parquet write failed, retrying with fastparquet: DLL load failed while importing _fs: An Application Control policy has blocked this file.
+2026-04-23 14:34:47,812 | WARNING | data_loader | pyarrow parquet write failed, retrying with fastparquet: DLL load failed while importing _fs: An Application Control policy has blocked this file.
+2026-04-26 15:04:19,938 | INFO | data_loader | Loading Dataset 1 from: data/raw/Social_Media_Engagement_Dataset.csv
+2026-04-26 15:04:20,026 | INFO | data_loader | Dataset 1 loaded: 12,000 rows, 28 columns.
+2026-04-26 15:04:20,026 | INFO | data_loader | [Dataset1] Schema validation passed. 28 columns, 12,000 rows.
+2026-04-26 15:04:20,028 | INFO | data_loader |   Shape            : 12,000 rows × 28 cols
+2026-04-26 15:04:20,033 | WARNING | data_loader |   Null | mentions                             3,941 (32.8%)
+2026-04-26 15:04:20,075 | INFO | data_loader |   sentiment_score                     min=-1  mean=0.000553  max=1
+2026-04-26 15:04:20,075 | INFO | data_loader |   toxicity_score                      min=0  mean=0.504  max=1
+2026-04-26 15:04:20,075 | INFO | data_loader |   likes_count                         min=0  mean=2.49e+03  max=5e+03
+2026-04-26 15:04:20,076 | INFO | data_loader |   shares_count                        min=0  mean=1.01e+03  max=2e+03
+2026-04-26 15:04:20,076 | INFO | data_loader |   comments_count                      min=0  mean=504  max=1e+03
+2026-04-26 15:04:20,076 | INFO | data_loader |   impressions                         min=130  mean=4.98e+04  max=1e+05
+2026-04-26 15:04:20,076 | INFO | data_loader |   engagement_rate                     min=0.00188  mean=0.278  max=32.2
+2026-04-26 15:04:20,076 | INFO | data_loader |   user_past_sentiment_avg             min=-1  mean=0.00147  max=0.999
+2026-04-26 15:04:20,077 | INFO | data_loader | Loading Dataset 2 from: data/raw/cleaned_social_media_dataset1.csv
+2026-04-26 15:04:20,149 | INFO | data_loader | Dataset 2 loaded: 13,115 rows, 29 columns.
+2026-04-26 15:04:20,149 | INFO | data_loader | [Dataset2] Schema validation passed. 29 columns, 13,115 rows.
+2026-04-26 15:04:20,151 | INFO | data_loader |   Shape            : 13,115 rows × 29 cols
+2026-04-26 15:04:20,153 | WARNING | data_loader |   Null | date                                 1,506 (11.5%)
+2026-04-26 15:04:20,153 | WARNING | data_loader |   Null | repost_account_name                      1 (0.0%)
+2026-04-26 15:04:20,153 | WARNING | data_loader |   Null | year                                 1,506 (11.5%)
+2026-04-26 15:04:20,153 | WARNING | data_loader |   Null | month                                1,506 (11.5%)
+2026-04-26 15:04:20,199 | INFO | data_loader |   views                               min=0  mean=1.48e+05  max=5.31e+07
+2026-04-26 15:04:20,199 | INFO | data_loader |   repost                              min=0  mean=331  max=2.93e+05
+2026-04-26 15:04:20,200 | INFO | data_loader |   likes                               min=0  mean=1.4e+03  max=6.78e+05
+2026-04-26 15:04:20,200 | INFO | data_loader |   comments                            min=0  mean=39.9  max=3.2e+04
+2026-04-26 15:04:20,200 | INFO | data_loader |   joined_date                         min=2.01e+03  mean=2.01e+03  max=2.01e+03
+2026-04-26 15:04:20,200 | INFO | data_loader |   followers                           min=6.6e+04  mean=1.42e+06  max=9.5e+06
+2026-04-26 15:04:20,201 | INFO | data_loader |   following                           min=1  mean=654  max=4.61e+03
+2026-04-26 15:04:20,201 | INFO | data_loader |   has_image                           min=0  mean=0.762  max=1
+2026-04-26 15:04:20,203 | INFO | data_loader |   Dataset 1  :  12,000 rows | 5 platforms | 10 brands
+2026-04-26 15:04:20,208 | INFO | data_loader |                engagement_rate: mean=0.2781  max=32.2117
+2026-04-26 15:04:20,208 | INFO | data_loader |   Dataset 2  :  13,115 rows | X/Twitter only | 16 brands
+2026-04-26 15:04:20,210 | INFO | data_loader |                engagement_rate: mean=0.002215  max=1.152585
+2026-04-26 15:04:20,211 | INFO | data_loader |                Followers: min=66,000  mean=1,415,786  max=9,500,000

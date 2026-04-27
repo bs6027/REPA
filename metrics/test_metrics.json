@@ -1,0 +1,63 @@
+{
+  "split": "test",
+  "regression": {
+    "likes": {
+      "target": "likes",
+      "rmse": 4602.990161765269,
+      "mae": 314.24537211417385,
+      "mape": 4.929398141584203,
+      "r2": 0.8447116036032956,
+      "n_samples": 901
+    },
+    "reposts": {
+      "target": "reposts",
+      "rmse": 828.9234830546778,
+      "mae": 50.64812786281181,
+      "mape": 3.8643703750975527,
+      "r2": 0.489199849836783,
+      "n_samples": 901
+    },
+    "comments": {
+      "target": "comments",
+      "rmse": 70.02647919291326,
+      "mae": 5.696846246913793,
+      "mape": 3.7029384582167855,
+      "r2": 0.9213673463591566,
+      "n_samples": 901
+    }
+  },
+  "shape": {
+    "accuracy": 0.9922308546059934,
+    "macro_f1": 0.498050139275766,
+    "per_class": {
+      "slow_burn": {
+        "precision": 0.9922308546059934,
+        "recall": 1.0,
+        "f1-score": 0.996100278551532,
+        "support": 894.0
+      },
+      "steady": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 7.0
+      },
+      "accuracy": 0.9922308546059934,
+      "macro avg": {
+        "precision": 0.4961154273029967,
+        "recall": 0.5,
+        "f1-score": 0.498050139275766,
+        "support": 901.0
+      },
+      "weighted avg": {
+        "precision": 0.9845220688321399,
+        "recall": 0.9922308546059934,
+        "f1-score": 0.9883614306604547,
+        "support": 901.0
+      }
+    },
+    "n_samples": 901
+  },
+  "engagement_rate_rmse": null,
+  "engagement_rate_mae": null
+}

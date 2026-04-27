@@ -1,0 +1,341 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);background:transparent}
+.wrap{padding:14px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:12px 14px}
+.section-header{font-size:13px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.cell{background:var(--color-background-secondary);border-radius:8px;padding:9px 11px}
+.ct{font-size:12px;font-weight:500;margin-bottom:3px;color:var(--color-text-primary)}
+.cb{font-size:11px;color:var(--color-text-secondary);line-height:1.55}
+.tag{display:inline-block;font-size:10px;font-weight:500;padding:1px 7px;border-radius:10px;margin-bottom:5px}
+.tag-p{background:#EEEDFE;color:#3C3489}
+.tag-t{background:#E1F5EE;color:#085041}
+.tag-a{background:#FAEEDA;color:#633806}
+.tag-c{background:#FAECE7;color:#712B13}
+.tag-b{background:#E6F1FB;color:#0C447C}
+.tag-k{background:#FBEAF0;color:#72243E}
+.tag-g{background:#EAF3DE;color:#27500A}
+.tag-gy{background:#F1EFE8;color:#444441}
+.al{border-left:3px solid;border-radius:0 12px 12px 0}
+.step-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.step-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.step-body{font-size:12px;color:var(--color-text-secondary);line-height:1.55}
+.step-body strong{color:var(--color-text-primary);font-weight:500}
+.dep-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dep-box{background:var(--color-background-secondary);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:500;color:var(--color-text-secondary)}
+.arr{font-size:12px;color:var(--color-text-secondary)}
+.phase-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:10px;margin-left:auto}
+.file-chip{display:inline-block;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:2px 8px;font-size:10px;font-family:var(--font-mono);margin:2px}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:4px 0 10px}
+h2{font-size:15px;font-weight:500;margin-bottom:12px}
+</style>
+
+<div class="wrap">
+
+<!-- Title -->
+<div style="display:flex;align-items:center;justify-content:space-between">
+  <div>
+    <div style="font-size:16px;font-weight:500">Social Media Engagement Prediction</div>
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">TwHIN-BERT + ML + Real-Time Agent · Full project breakdown</div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:11px;color:var(--color-text-secondary)">6 components</div>
+    <div style="font-size:11px;color:var(--color-text-secondary)">Build order: 1 → 6</div>
+  </div>
+</div>
+
+<!-- COMPONENT 1 -->
+<div class="card al" style="border-left-color:#7F77DD">
+  <div class="section-header">
+    <div class="num" style="background:#EEEDFE;color:#3C3489">1</div>
+    <span>Data pipeline</span>
+    <span class="tag tag-p" style="margin:0 0 0 2px">Foundation</span>
+    <span class="phase-badge" style="background:#EEEDFE;color:#3C3489">Build first</span>
+  </div>
+  <div class="g3">
+    <div class="cell">
+      <div class="tag tag-gy">Input</div>
+      <div class="ct">Dataset loader</div>
+      <div class="cb">Load both CSVs, merge relevant columns, handle the 1,506 missing dates in Dataset 2 via month imputation</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-gy">Clean</div>
+      <div class="ct">Preprocessor</div>
+      <div class="cb">Drop low_quality_post rows, apply log1p to engagement_rate, normalise followers, handle zero-view posts</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-gy">Split</div>
+      <div class="ct">Train / val / test split</div>
+      <div class="cb">Chronological split — train on 2016–2023, validate on 2024, test on 2025. Never random split on time-series data</div>
+    </div>
+  </div>
+  <div class="dep-row">
+    <span style="font-size:11px;color:var(--color-text-secondary)">Files:</span>
+    <span class="file-chip">data_loader.py</span>
+    <span class="file-chip">preprocessor.py</span>
+    <span class="file-chip">splitter.py</span>
+    <span class="file-chip">config.yaml</span>
+  </div>
+</div>
+
+<!-- COMPONENT 2 -->
+<div class="card al" style="border-left-color:#1D9E75">
+  <div class="section-header">
+    <div class="num" style="background:#E1F5EE;color:#085041">2</div>
+    <span>Feature engineering</span>
+    <span class="tag tag-t" style="margin:0 0 0 2px">Intelligence layer</span>
+    <span class="phase-badge" style="background:#E1F5EE;color:#085041">Build second</span>
+  </div>
+  <div class="g3" style="margin-bottom:8px">
+    <div class="cell">
+      <div class="tag tag-p">TwHIN-BERT</div>
+      <div class="ct">Semantic embeddings</div>
+      <div class="cb">Extract 768-dim [CLS] token per caption. Compute brand voice deviation score — cosine distance from brand's rolling 30-post average</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-a">Hook score</div>
+      <div class="ct">1–3 sec attention</div>
+      <div class="cb">Opening word type, curiosity gap, pattern interrupt (emoji/punctuation burst), sentence rhythm, visual salience (has_image × caption_len)</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-k">Style fingerprint</div>
+      <div class="ct">Representation style</div>
+      <div class="cb">Aspirational vs relatable axis via BERT clustering, narrative vs transactional tone, inclusivity language score, specificity score</div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="cell">
+      <div class="tag tag-t">Collab signal</div>
+      <div class="ct">Influencer multiplier</div>
+      <div class="cb">Mention authority score, niche alignment via cosine sim, collab recency decay, cascade potential from repost history</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-b">Temporal</div>
+      <div class="ct">Brand rhythm + trend</div>
+      <div class="cb">Inter-post gap hours, rolling 5-post engagement avg, hashtag trend velocity, topic saturation score in ±6h window</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-g">Output</div>
+      <div class="ct">Fused feature vector</div>
+      <div class="cb">768-dim BERT + ~40 engineered features concatenated → single input tensor for the ML model</div>
+    </div>
+  </div>
+  <div class="dep-row">
+    <span style="font-size:11px;color:var(--color-text-secondary)">Files:</span>
+    <span class="file-chip">bert_embedder.py</span>
+    <span class="file-chip">hook_scorer.py</span>
+    <span class="file-chip">style_classifier.py</span>
+    <span class="file-chip">collab_features.py</span>
+    <span class="file-chip">temporal_features.py</span>
+    <span class="file-chip">feature_fusion.py</span>
+  </div>
+</div>
+
+<!-- COMPONENT 3 -->
+<div class="card al" style="border-left-color:#BA7517">
+  <div class="section-header">
+    <div class="num" style="background:#FAEEDA;color:#633806">3</div>
+    <span>ML prediction model</span>
+    <span class="tag tag-a" style="margin:0 0 0 2px">Core model</span>
+    <span class="phase-badge" style="background:#FAEEDA;color:#633806">Build third</span>
+  </div>
+  <div class="g2" style="margin-bottom:8px">
+    <div class="cell">
+      <div class="tag tag-a">Architecture</div>
+      <div class="ct">Multi-target regressor</div>
+      <div class="cb">Three separate XGBoost / LightGBM heads — one each for likes, reposts, comments. Separate models learn different psychological drivers. Final engagement_rate derived from their outputs combined with followers count</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-a">Output</div>
+      <div class="ct">Engagement curve (3-point)</div>
+      <div class="cb">Predict engagement at T+1h, T+6h, T+48h separately. Classify curve shape: spike-and-die, slow-burn, steady, viral-breakout. Each shape has a different 48h total — shape classification improves final number accuracy</div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="cell">
+      <div class="tag tag-gy">Train</div>
+      <div class="ct">Training loop</div>
+      <div class="cb">Optuna hyperparameter tuning, early stopping, cross-validation on chronological folds</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-gy">Evaluate</div>
+      <div class="ct">Metrics</div>
+      <div class="cb">RMSE, MAE, MAPE per target. Also track curve shape classification accuracy separately as a secondary metric</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-g">Explain</div>
+      <div class="ct">SHAP explainer</div>
+      <div class="cb">SHAP values per prediction — which features drove this score up or down. Powers the dashboard SHAP bar and the counterfactual engine</div>
+    </div>
+  </div>
+  <div class="dep-row">
+    <span style="font-size:11px;color:var(--color-text-secondary)">Files:</span>
+    <span class="file-chip">model_trainer.py</span>
+    <span class="file-chip">multi_target_model.py</span>
+    <span class="file-chip">curve_classifier.py</span>
+    <span class="file-chip">shap_explainer.py</span>
+    <span class="file-chip">evaluator.py</span>
+  </div>
+</div>
+
+<!-- COMPONENT 4 -->
+<div class="card al" style="border-left-color:#D4537E">
+  <div class="section-header">
+    <div class="num" style="background:#FBEAF0;color:#72243E">4</div>
+    <span>Real-time agent (REPA)</span>
+    <span class="tag tag-k" style="margin:0 0 0 2px">Brain of the system</span>
+    <span class="phase-badge" style="background:#FBEAF0;color:#72243E">Build fourth</span>
+  </div>
+  <div class="g3" style="margin-bottom:8px">
+    <div class="cell">
+      <div class="tag tag-k">Agent 1</div>
+      <div class="ct">Pre-publish analyser</div>
+      <div class="cb">Runs before post goes live. Scores hook, trend alignment, brand rhythm, collab potential. Outputs upfront prediction with confidence %</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-k">Agent 2</div>
+      <div class="ct">Early velocity detector</div>
+      <div class="cb">Watches T+2 to T+30 min. Computes velocity ratio vs brand baseline. Fires VIRAL_ALERT if velocity > 3×. Re-predicts every 10 min</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-k">Agent 3</div>
+      <div class="ct">Platform context monitor</div>
+      <div class="cb">Tracks competitor posts, platform noise floor, breaking news interrupts, algorithm shift detection via impression/like ratio</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="cell">
+      <div class="tag tag-k">Agent 4</div>
+      <div class="ct">Style live classifier</div>
+      <div class="cb">Runs TwHIN-BERT on incoming comments. Detects if post landed as intended (aspirational vs relatable). Fires hook/content mismatch alert if impressions high but likes low</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-g">Blending logic</div>
+      <div class="ct">Bayesian weight shifter</div>
+      <div class="cb">At T=0: 100% pre-publish model. At T=30min: 60% live signals. At T=6h: 90% live signals. Weights shift as real data replaces priors — confidence band narrows over time</div>
+    </div>
+  </div>
+  <div class="dep-row">
+    <span style="font-size:11px;color:var(--color-text-secondary)">Files:</span>
+    <span class="file-chip">agent_prepublish.py</span>
+    <span class="file-chip">agent_velocity.py</span>
+    <span class="file-chip">agent_platform.py</span>
+    <span class="file-chip">agent_style.py</span>
+    <span class="file-chip">weight_blender.py</span>
+    <span class="file-chip">alert_engine.py</span>
+  </div>
+</div>
+
+<!-- COMPONENT 5 -->
+<div class="card al" style="border-left-color:#378ADD">
+  <div class="section-header">
+    <div class="num" style="background:#E6F1FB;color:#0C447C">5</div>
+    <span>Backend API</span>
+    <span class="tag tag-b" style="margin:0 0 0 2px">Data pipeline to dashboard</span>
+    <span class="phase-badge" style="background:#E6F1FB;color:#0C447C">Build fifth</span>
+  </div>
+  <div class="g3">
+    <div class="cell">
+      <div class="tag tag-b">FastAPI</div>
+      <div class="ct">REST + WebSocket server</div>
+      <div class="cb">REST endpoints for post submission and prediction. WebSocket pushes live agent updates to dashboard every few seconds without polling</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-b">Data replay</div>
+      <div class="ct">Simulation mode</div>
+      <div class="cb">Replays Dataset 2 chronologically for expo demo — feeds posts in timestamp order so the agent responds as if live. No Twitter API needed for the demo</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-b">Storage</div>
+      <div class="ct">Redis + SQLite</div>
+      <div class="cb">Redis for live signal caching (velocity counts, rolling averages). SQLite for prediction history and model outputs — lightweight, no external DB needed</div>
+    </div>
+  </div>
+  <div class="dep-row">
+    <span style="font-size:11px;color:var(--color-text-secondary)">Files:</span>
+    <span class="file-chip">main.py</span>
+    <span class="file-chip">routes.py</span>
+    <span class="file-chip">websocket_handler.py</span>
+    <span class="file-chip">replay_engine.py</span>
+    <span class="file-chip">cache.py</span>
+    <span class="file-chip">db.py</span>
+  </div>
+</div>
+
+<!-- COMPONENT 6 -->
+<div class="card al" style="border-left-color:#639922">
+  <div class="section-header">
+    <div class="num" style="background:#EAF3DE;color:#27500A">6</div>
+    <span>Expo dashboard (REPA UI)</span>
+    <span class="tag tag-g" style="margin:0 0 0 2px">What judges see</span>
+    <span class="phase-badge" style="background:#EAF3DE;color:#27500A">Build last</span>
+  </div>
+  <div class="g3">
+    <div class="cell">
+      <div class="tag tag-g">Panel 1</div>
+      <div class="ct">Live gauge + signal lights</div>
+      <div class="cb">Animated needle gauge showing real-time confidence. Three software LEDs (green/amber/red) reacting to agent state. Smooth CSS transitions</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-g">Panel 2</div>
+      <div class="ct">Prediction curve</div>
+      <div class="cb">Live updating chart — actual engagement (solid) vs predicted curve (dashed) with narrowing confidence band. Re-draws every agent update</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-g">Panel 3</div>
+      <div class="ct">Agent alert ticker</div>
+      <div class="cb">VIRAL ALERT, INFLUENCER CASCADE, COMPETITOR CLASH, ALGORITHM BOOST — live notifications pushed from FastAPI WebSocket</div>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:8px">
+    <div class="cell">
+      <div class="tag tag-g">Panel 4</div>
+      <div class="ct">Engagement breakdown bars</div>
+      <div class="cb">Separate animated bars for predicted likes, reposts, comments, views — updating as the multi-target model re-predicts</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-g">Panel 5</div>
+      <div class="ct">SHAP explainability</div>
+      <div class="cb">Top 6 features driving the current prediction with contribution percentages. Makes the model transparent to judges instantly</div>
+    </div>
+    <div class="cell">
+      <div class="tag tag-g">Panel 6</div>
+      <div class="ct">Counterfactual engine</div>
+      <div class="cb">"What if" suggestions — change posting time, shorten caption, add trending hashtag — and show the predicted score change live</div>
+    </div>
+  </div>
+  <div class="dep-row">
+    <span style="font-size:11px;color:var(--color-text-secondary)">Files:</span>
+    <span class="file-chip">index.html</span>
+    <span class="file-chip">dashboard.js</span>
+    <span class="file-chip">gauge.js</span>
+    <span class="file-chip">curve_chart.js</span>
+    <span class="file-chip">websocket_client.js</span>
+    <span class="file-chip">style.css</span>
+  </div>
+</div>
+
+<!-- Build order summary -->
+<div class="card" style="background:var(--color-background-secondary);border-color:var(--color-border-secondary)">
+  <div style="font-size:12px;font-weight:500;margin-bottom:8px">Build order & dependencies</div>
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+    <div style="background:#EEEDFE;color:#3C3489;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:500">1 Data pipeline</div>
+    <span style="color:var(--color-text-secondary)">→</span>
+    <div style="background:#E1F5EE;color:#085041;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:500">2 Feature engineering</div>
+    <span style="color:var(--color-text-secondary)">→</span>
+    <div style="background:#FAEEDA;color:#633806;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:500">3 ML model</div>
+    <span style="color:var(--color-text-secondary)">→</span>
+    <div style="background:#FBEAF0;color:#72243E;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:500">4 REPA agent</div>
+    <span style="color:var(--color-text-secondary)">→</span>
+    <div style="background:#E6F1FB;color:#0C447C;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:500">5 Backend API</div>
+    <span style="color:var(--color-text-secondary)">→</span>
+    <div style="background:#EAF3DE;color:#27500A;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:500">6 Dashboard</div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-secondary);margin-top:8px">Each component is independently testable. Components 1–3 = offline ML work. Components 4–6 = live system. You can demo components 1–3 alone if time is short.</div>
+</div>
+
+</div>

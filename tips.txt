@@ -1,0 +1,28 @@
+Context-Aware Temporal Engagement Prediction (CATEP)
+
+we validated our feature engineering on a structured synthetic dataset, and trained our final model on real scraped Twitter data.
+
+The core problem with most engagement prediction models is they treat a post as a static object — they look at the caption, count the hashtags, check the time, and output a number. But real engagement is dynamic and relational — it depends on who sees the post, when in a trend cycle it lands, what conversation is already happening, and how the network amplifies it.
+
+Caption rewriter
+
+Given a low-scoring post, use the model + SHAP to identify the weakest feature, then suggest a revised caption that pushes the score higher
+
+Optimal timing suggester
+
+Hold the post content fixed, sweep across 24 hours of posting times, and show which hour maximises predicted engagement for that specific post
+
+Why this combination is close to actual engagement
+
+Real engagement is a product of: what the post says (TwHIN-BERT) × whether it stops the scroll (hook score) × whose network amplifies it (collab multiplier) × how it makes people feel (style fingerprint) × when it lands in the trend cycle (momentum). Model all five simultaneously and you approximate the actual human decision chain that produces engagement.
+
+Influencer collaboration is a network event, not a text feature
+The reason existing models miss this: they see @Nike in the mentions column and treat it as just another text token. But @Nike with 20M followers is a potential reach amplification event — if Nike reposts or comments, their entire follower network sees the post. The feature you need isn't the mention itself, it's the cascade potential of who was mentioned × how aligned their niche is × whether this is a first-time or repeated collaboration (first collabs get novelty spikes, repeat collabs show decay).
+
+The weighted blending formula is the academic core
+The formula in the feedback loop diagram is the key contribution: at T=0, the agent has no live data, so it relies 100% on the pre-publish model (TwHIN-BERT + hook score + trend alignment). But as real likes, comments and reposts arrive, the model dynamically shifts weight toward live signals. By T=30 minutes, live velocity data is worth more than the entire pre-publish model. This bayesian-style prior-to-posterior shift is what makes your prediction genuinely close to actual engagement.
+
+
+
+The replay is running but ticks are incredibly slow — only 1 tick sent. At 120× speed with CSV posts that have hours between them, the delay is still long. The posts in the CSV are spaced many hours apart. At 120× speed, a 4-hour gap = 2 minutes real time. I need to drastically increase speed. Let me restart the replay at 3600× speed (1 hour = 1 second):
+

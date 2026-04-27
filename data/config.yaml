@@ -1,0 +1,114 @@
+# ─────────────────────────────────────────────
+#  REPA — Social Media Engagement Prediction
+#  Central configuration file
+#  All components import from here via config_loader
+# ─────────────────────────────────────────────
+
+project:
+  name: "REPA - Real-Time Engagement Prediction Agent"
+  version: "1.0.0"
+
+# ── Raw data paths ──────────────────────────────────────
+data:
+  raw:
+    dataset1: "data/raw/Social_Media_Engagement_Dataset.csv"      # Synthetic — used for NLP reference features
+    dataset2: "data/raw/cleaned_social_media_dataset1.csv"        # Real scraped X/Twitter data — primary training set
+  processed:
+    dir: "data/processed/"
+    dataset1_clean: "data/processed/df1_clean.parquet"
+    dataset2_clean: "data/processed/df2_clean.parquet"
+    merged:         "data/processed/merged.parquet"
+    train:          "data/processed/train.parquet"
+    val:            "data/processed/val.parquet"
+    test:           "data/processed/test.parquet"
+
+# ── Chronological split boundaries ─────────────────────
+split:
+  train_end_year: 2023      # Train on 2016–2023
+  val_year:       2024      # Validate on 2024
+  test_year:      2025      # Test on 2025
+  date_col:       "year"    # Column used for splitting in df2
+
+# ── Preprocessing rules ─────────────────────────────────
+preprocessing:
+  # Dataset 2 (primary)
+  drop_low_quality: true            # Drop rows where low_quality_post == 1
+  drop_zero_likes:  true            # Drop rows where likes == 0 (no engagement signal)
+  min_caption_len:  3               # Minimum caption word count to keep
+  max_followers:    10_000_000      # Cap follower outliers
+  engagement_transform: "log1p"    # Apply log1p to engagement_rate before modelling
+
+  # Missing date imputation for df2 (1506 rows)
+  date_imputation: "month_year"     # Impute missing dates using year + month columns
+
+  # Dataset 1 (reference — NLP features only)
+  use_df1_columns:
+    - sentiment_score
+    - sentiment_label
+    - emotion_type
+    - toxicity_score
+    - topic_category
+    - text_content                  # Used to build NLP reference distributions
+
+# ── Column name standardisation ─────────────────────────
+# Maps df2 raw names → unified internal names
+column_map:
+  dataset2:
+    caption:        "text_content"
+    likes:          "likes_count"
+    repost:         "shares_count"
+    comments:       "comments_count"
+    views:          "impressions"
+    brand:          "brand_name"
+    date:           "timestamp"
+
+# ── Target columns ──────────────────────────────────────
+targets:
+  primary:   "engagement_rate_log"    # log1p(engagement_rate) — main regression target
+  secondary:                          # Multi-target heads
+    - "likes_count"
+    - "shares_count"
+    - "comments_count"
+  curve_points:                       # For 3-point curve prediction (simulated from data)
+    - "engagement_1h"
+    - "engagement_6h"
+    - "engagement_48h"
+
+# ── Feature groups (used by feature_fusion.py) ──────────
+features:
+  bert_dim: 768                       # TwHIN-BERT [CLS] embedding dimension
+  groups:
+    temporal:
+      - "hour_of_day"
+      - "day_of_week_num"
+      - "month"
+      - "inter_post_gap_hours"
+      - "rolling_5post_engagement"
+    content:
+      - "caption_len"
+      - "caption_words"
+      - "has_image"
+      - "hook_score"
+      - "curiosity_gap"
+      - "pattern_interrupt"
+      - "sentence_rhythm"
+    brand:
+      - "followers_log"
+      - "following"
+      - "brand_voice_deviation"
+      - "posting_frequency_7d"
+    collab:
+      - "mention_authority_score"
+      - "niche_alignment_score"
+      - "collab_recency_decay"
+    style:
+      - "style_axis_score"          # aspirational(1) ↔ relatable(-1)
+      - "narrative_score"
+      - "inclusivity_score"
+      - "specificity_score"
+
+# ── Logging ─────────────────────────────────────────────
+logging:
+  level: "INFO"
+  log_dir: "logs/"
+  log_file: "pipeline.log"

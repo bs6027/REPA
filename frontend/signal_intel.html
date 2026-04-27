@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NEURAL_COMMAND // SIGNAL INTEL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Space+Grotesk:wght@600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glow-sm { box-shadow: 0 0 15px rgba(0, 209, 255, 0.2); }
+        .glow-border { border: 1px solid rgba(0, 209, 255, 0.3); }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #00D1FF, transparent);
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#00723f",
+                        "on-secondary-fixed": "#00210e",
+                        "outline": "#859399",
+                        "on-primary-fixed": "#001f28",
+                        "on-tertiary-fixed-variant": "#930010",
+                        "on-secondary-fixed-variant": "#00522c",
+                        "on-surface": "#e5e2e3",
+                        "secondary-container": "#27ff97",
+                        "surface-container-lowest": "#0e0e0f",
+                        "tertiary-fixed-dim": "#ffb3ac",
+                        "primary-fixed-dim": "#4cd6ff",
+                        "background": "#131314",
+                        "error-container": "#93000a",
+                        "surface-bright": "#3a393a",
+                        "tertiary-fixed": "#ffdad6",
+                        "secondary-fixed": "#5bffa1",
+                        "on-primary-fixed-variant": "#004e60",
+                        "on-error-container": "#ffdad6",
+                        "tertiary": "#ffd1cd",
+                        "tertiary-container": "#ffaaa2",
+                        "surface-container-low": "#1c1b1c",
+                        "surface": "#131314",
+                        "on-surface-variant": "#bbc9cf",
+                        "surface-container-high": "#2a2a2b",
+                        "on-secondary": "#00391d",
+                        "primary": "#a4e6ff",
+                        "inverse-on-surface": "#313031",
+                        "on-primary-container": "#00566a",
+                        "on-tertiary-container": "#a10012",
+                        "surface-container-highest": "#353436",
+                        "inverse-surface": "#e5e2e3",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed": "#410003",
+                        "secondary-fixed-dim": "#00e383",
+                        "surface-tint": "#4cd6ff",
+                        "secondary": "#f5fff3",
+                        "error": "#ffb4ab",
+                        "primary-container": "#00d1ff",
+                        "surface-container": "#201f20",
+                        "surface-dim": "#131314",
+                        "on-tertiary": "#680008",
+                        "on-primary": "#003543",
+                        "surface-variant": "#353436",
+                        "outline-variant": "#3c494e",
+                        "inverse-primary": "#00677f",
+                        "primary-fixed": "#b7eaff",
+                        "on-background": "#e5e2e3"
+                    },
+                    "fontFamily": {
+                        "body-main": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "label-caps": ["Space Grotesk"],
+                        "data-point": ["JetBrains Mono"],
+                        "headline-md": ["Inter"]
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#0A0A0B] text-on-surface font-body-main selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 w-full z-50 flex items-center px-6 h-16 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-[#00D1FF]/30">
+<!-- Logo: pinned left -->
+<span class="text-xl font-black tracking-tighter text-[#00D1FF] drop-shadow-[0_0_8px_rgba(0,209,255,0.5)] shrink-0">NEURAL_COMMAND</span>
+<!-- Nav: absolutely centered -->
+<nav class="hidden md:flex absolute left-1/2 -translate-x-1/2 gap-5 items-center font-inter tracking-tight uppercase text-[11px] font-bold">
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="command_center.html">Command Center</a>
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="What-If_Lab.html">What-If Lab</a>
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-[#00D1FF] border-b-2 border-[#00D1FF] pb-1 whitespace-nowrap" href="signal_intel.html">Signal Intel</a>
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="deep-dive.html">Deep-Dive</a>
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="instant_scoring.html">Instant Scoring</a>
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="mobile_gateway.html">Gateway</a>
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="A-B_compare.html">A/B Arena</a>
+</nav>
+<!-- Icons: pinned right -->
+<div class="ml-auto flex items-center gap-4">
+<button class="material-symbols-outlined text-[#00D1FF] hover:opacity-80">online_prediction</button>
+<button class="material-symbols-outlined text-[#00D1FF] hover:opacity-80">schedule</button>
+<button class="material-symbols-outlined text-[#00D1FF] hover:opacity-80">settings</button>
+</div>
+</header>
+<!-- Side Navigation -->
+<aside class="fixed left-0 top-16 bottom-0 z-40 flex flex-col py-4 bg-[#0A0A0B]/90 backdrop-blur-2xl border-r border-[#00D1FF]/20 w-20 hover:w-64 transition-all duration-300 group overflow-hidden">
+<div class="px-6 mb-8 flex flex-col gap-1">
+<span class="text-lg font-black text-[#00D1FF] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">REPA ENGINE</span>
+<span class="font-mono text-[10px] uppercase tracking-widest text-[#00D1FF]/60 opacity-0 group-hover:opacity-100 transition-opacity">V2.4 TACTICAL</span>
+</div>
+<nav class="flex flex-col gap-2">
+<a class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all duration-200" href="command_center.html">
+<span class="material-symbols-outlined">dashboard_customize</span>
+<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Command Center</span>
+</a>
+<a class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all duration-200" href="What-If_Lab.html">
+<span class="material-symbols-outlined">science</span>
+<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">What-If Lab</span>
+</a>
+<a class="flex items-center h-12 px-6 gap-4 bg-[#00D1FF]/10 text-[#00D1FF] border-l-2 border-[#00D1FF]" href="signal_intel.html">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Signal Intel</span>
+</a>
+<a class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all duration-200" href="deep-dive.html">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Deep-Dive</span>
+</a>
+<a class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all duration-200" href="instant_scoring.html">
+<span class="material-symbols-outlined">biotech</span>
+<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Instant Scoring</span>
+</a>
+<a class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all duration-200" href="mobile_gateway.html">
+<span class="material-symbols-outlined">qr_code_scanner</span>
+<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Gateway</span>
+</a>
+<a class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all duration-200" href="A-B_compare.html">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">A/B Arena</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content -->
+<main class="ml-20 pt-24 pb-16 px-8 min-h-screen">
+<!-- Header Strip -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="text-display-lg font-display-lg text-on-surface uppercase tracking-tighter">Signal Intel</h1>
+<p class="text-body-main font-body-main text-outline font-medium">Monitoring 4 active neural agents in real-time cluster.</p>
+</div>
+<div class="flex items-center gap-4 bg-surface-container-low p-2 rounded-lg glow-border">
+<div class="flex flex-col items-end px-3">
+<span class="text-label-caps font-label-caps text-outline uppercase">System Entropy</span>
+<span class="text-data-point font-data-point text-primary">0.042 ms</span>
+</div>
+<div class="w-[2px] h-8 bg-outline-variant"></div>
+<div class="flex flex-col items-end px-3">
+<span class="text-label-caps font-label-caps text-outline uppercase">Cluster Health</span>
+<span class="text-data-point font-data-point text-secondary-container">98.4%</span>
+</div>
+</div>
+</div>
+<!-- Bento Grid for Agent Status Cards -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Agent 1: Pre-publish (Scoring) -->
+<div class="relative bg-surface-container/40 backdrop-blur-md rounded-lg glow-border overflow-hidden p-6 flex flex-col gap-6">
+<div class="absolute top-0 left-0 w-1 h-full bg-primary-container"></div>
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded bg-primary-container/10 flex items-center justify-center border border-primary-container/30">
+<span class="material-symbols-outlined text-primary-container" data-icon="troubleshoot">troubleshoot</span>
+</div>
+<div>
+<h3 class="text-headline-md font-headline-md uppercase tracking-tight">Pre-publish</h3>
+<p class="text-label-caps font-label-caps text-outline uppercase">Status: Scoring Phase</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-display-lg font-data-point text-primary-container leading-none">94%</span>
+<p class="text-[10px] font-mono text-outline uppercase tracking-widest mt-1">Health Score</p>
+</div>
+</div>
+<div class="h-16 relative bg-black/40 rounded border border-white/5 overflow-hidden">
+<!-- Stylized Pulse Wave -->
+<div class="absolute inset-0 flex items-center justify-center opacity-30">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 400 100">
+<path class="opacity-50" d="M0 50 Q 50 10 100 50 T 200 50 T 300 50 T 400 50" fill="none" stroke="#00D1FF" stroke-width="2"></path>
+</svg>
+</div>
+<div class="absolute top-2 left-4 text-[10px] font-mono text-[#00D1FF] uppercase">Live Score Pulse</div>
+</div>
+<div class="bg-surface-container-high/50 p-4 rounded border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="notification_important">notification_important</span>
+<span class="text-label-caps font-label-caps text-on-surface uppercase">Critical Alerts</span>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center text-[11px] font-mono border-b border-outline-variant/10 pb-1">
+<span class="text-tertiary">#102 ANOMALY DETECTED</span>
+<span class="text-outline">02:14:45</span>
+</div>
+<div class="flex justify-between items-center text-[11px] font-mono text-on-surface">
+<span>Semantic overlap high: "Project Phoenix"</span>
+<span class="text-outline">SC-4</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Agent 2: Early Velocity (Monitoring) -->
+<div class="relative bg-surface-container/40 backdrop-blur-md rounded-lg glow-border overflow-hidden p-6 flex flex-col gap-6">
+<div class="absolute top-0 left-0 w-1 h-full bg-secondary-container"></div>
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded bg-secondary-container/10 flex items-center justify-center border border-secondary-container/30">
+<span class="material-symbols-outlined text-secondary-container" data-icon="speed">speed</span>
+</div>
+<div>
+<h3 class="text-headline-md font-headline-md uppercase tracking-tight">Early Velocity</h3>
+<p class="text-label-caps font-label-caps text-outline uppercase">Status: Active Monitor</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-display-lg font-data-point text-secondary-container leading-none">88%</span>
+<p class="text-[10px] font-mono text-outline uppercase tracking-widest mt-1">Health Score</p>
+</div>
+</div>
+<div class="h-16 relative bg-black/40 rounded border border-white/5 overflow-hidden">
+<div class="absolute inset-0 flex items-center justify-around px-4">
+<div class="w-1 bg-secondary-container/60 h-8"></div>
+<div class="w-1 bg-secondary-container/40 h-12"></div>
+<div class="w-1 bg-secondary-container/80 h-10"></div>
+<div class="w-1 bg-secondary-container/50 h-6"></div>
+<div class="w-1 bg-secondary-container/90 h-14"></div>
+<div class="w-1 bg-secondary-container/40 h-10"></div>
+<div class="w-1 bg-secondary-container/70 h-12"></div>
+</div>
+<div class="absolute top-2 left-4 text-[10px] font-mono text-secondary-container uppercase">Momentum Delta</div>
+</div>
+<div class="bg-surface-container-high/50 p-4 rounded border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-secondary-container text-sm" data-icon="report">report</span>
+<span class="text-label-caps font-label-caps text-on-surface uppercase">Operational Log</span>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center text-[11px] font-mono border-b border-outline-variant/10 pb-1">
+<span class="text-secondary-container">TRAFFIC SURGE DETECTED</span>
+<span class="text-outline">02:15:10</span>
+</div>
+<div class="flex justify-between items-center text-[11px] font-mono text-on-surface">
+<span>Node 04: Velocity +42% vs Baseline</span>
+<span class="text-outline">VM-0</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Agent 3: Platform Context (Scanning) -->
+<div class="relative bg-surface-container/40 backdrop-blur-md rounded-lg glow-border overflow-hidden p-6 flex flex-col gap-6">
+<div class="absolute top-0 left-0 w-1 h-full bg-tertiary-container"></div>
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded bg-tertiary-container/10 flex items-center justify-center border border-tertiary-container/30">
+<span class="material-symbols-outlined text-tertiary-container" data-icon="visibility">visibility</span>
+</div>
+<div>
+<h3 class="text-headline-md font-headline-md uppercase tracking-tight">Platform Context</h3>
+<p class="text-label-caps font-label-caps text-outline uppercase">Status: Scanning Global</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-display-lg font-data-point text-tertiary-container leading-none">62%</span>
+<p class="text-[10px] font-mono text-outline uppercase tracking-widest mt-1">Health Score</p>
+</div>
+</div>
+<div class="h-16 relative bg-black/40 rounded border border-white/5 overflow-hidden">
+<div class="scanline"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-tertiary-container/10 to-transparent"></div>
+<div class="absolute top-2 left-4 text-[10px] font-mono text-tertiary-container uppercase">Context Scan Overlay</div>
+</div>
+<div class="bg-surface-container-high/50 p-4 rounded border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-error text-sm" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="text-label-caps font-label-caps text-on-surface uppercase">Competitor Clashes</span>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center text-[11px] font-mono border-b border-outline-variant/10 pb-1">
+<span class="text-error">COMPETITOR CLASH DETECTED</span>
+<span class="text-outline">02:16:01</span>
+</div>
+<div class="flex justify-between items-center text-[11px] font-mono text-on-surface">
+<span>Sector Gamma: Direct keyword overlap</span>
+<span class="text-outline">PX-2</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Agent 4: Style Classifier (Analyzing) -->
+<div class="relative bg-surface-container/40 backdrop-blur-md rounded-lg glow-border overflow-hidden p-6 flex flex-col gap-6">
+<div class="absolute top-0 left-0 w-1 h-full bg-primary-fixed-dim"></div>
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded bg-primary-fixed-dim/10 flex items-center justify-center border border-primary-fixed-dim/30">
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="psychology">psychology</span>
+</div>
+<div>
+<h3 class="text-headline-md font-headline-md uppercase tracking-tight">Style Classifier</h3>
+<p class="text-label-caps font-label-caps text-outline uppercase">Status: Analyzing Style</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-display-lg font-data-point text-primary-fixed-dim leading-none">99%</span>
+<p class="text-[10px] font-mono text-outline uppercase tracking-widest mt-1">Health Score</p>
+</div>
+</div>
+<div class="h-16 relative bg-black/40 rounded border border-white/5 overflow-hidden flex items-center justify-center px-6">
+<div class="flex gap-1 w-full">
+<div class="h-2 bg-primary-fixed-dim flex-1 rounded-full"></div>
+<div class="h-2 bg-primary-fixed-dim/40 flex-1 rounded-full"></div>
+<div class="h-2 bg-primary-fixed-dim flex-1 rounded-full"></div>
+<div class="h-2 bg-primary-fixed-dim flex-1 rounded-full"></div>
+<div class="h-2 bg-primary-fixed-dim/20 flex-1 rounded-full"></div>
+</div>
+<div class="absolute top-2 left-4 text-[10px] font-mono text-primary-fixed-dim uppercase">Consistency Matrix</div>
+</div>
+<div class="bg-surface-container-high/50 p-4 rounded border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-primary-fixed-dim text-sm" data-icon="check_circle">check_circle</span>
+<span class="text-label-caps font-label-caps text-on-surface uppercase">Validation Log</span>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center text-[11px] font-mono border-b border-outline-variant/10 pb-1">
+<span class="text-primary-fixed-dim">OPTIMAL STYLE MATCH</span>
+<span class="text-outline">02:16:30</span>
+</div>
+<div class="flex justify-between items-center text-[11px] font-mono text-on-surface">
+<span>Identity Check: 100% Brand Congruence</span>
+<span class="text-outline">ID-9</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Predictive AI Section -->
+<div class="mt-12 bg-surface-container-low/60 p-8 rounded-lg glow-border relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-5">
+<span class="material-symbols-outlined text-[120px]" data-icon="neurology">neurology</span>
+</div>
+<div class="flex items-center gap-3 mb-6">
+<span class="w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_rgba(164,230,255,0.8)]"></span>
+<h2 class="text-headline-md font-headline-md uppercase tracking-widest text-primary">AI Predictive Engine</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="space-y-2">
+<span class="text-label-caps font-label-caps text-outline uppercase block">Next Event Forecast</span>
+<p class="text-data-point font-data-point text-white">Cluster Drift Likely in 42m</p>
+<p class="text-body-main text-outline text-sm">Confidence Interval: 89.2%</p>
+</div>
+<div class="space-y-2">
+<span class="text-label-caps font-label-caps text-outline uppercase block">Resource Allocation</span>
+<p class="text-data-point font-data-point text-white">Shifting compute to Sector Gamma</p>
+<p class="text-body-main text-outline text-sm">Optimizing for latency reduction</p>
+</div>
+<div class="space-y-2">
+<span class="text-label-caps font-label-caps text-outline uppercase block">Active Neural Paths</span>
+<div class="flex gap-1 h-4 items-end">
+<div class="w-3 bg-primary h-full"></div>
+<div class="w-3 bg-primary h-2"></div>
+<div class="w-3 bg-primary h-4"></div>
+<div class="w-3 bg-primary h-1"></div>
+<div class="w-3 bg-primary h-3"></div>
+</div>
+<p class="text-body-main text-outline text-sm">1,204 Parallel computations active</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Status Bar -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex justify-between items-center px-8 h-8 bg-[#0A0A0B] border-t border-[#00D1FF]/30">
+<div class="flex items-center gap-6">
+<span class="text-[#00D1FF] font-bold font-mono text-[10px]">REPA_AGENT_OS // SYSTEM_READY</span>
+<div class="flex items-center gap-4">
+<span class="font-mono text-[10px] font-medium text-slate-600 hover:text-white transition-colors cursor-pointer">LATENCY: 24MS</span>
+<span class="font-mono text-[10px] font-medium text-slate-600 hover:text-white transition-colors cursor-pointer">MODEL: V4-THETA</span>
+<span class="font-mono text-[10px] font-medium text-slate-600 hover:text-white transition-colors cursor-pointer">AGENT_HEALTH: OPTIMAL</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span class="font-mono text-[10px] text-secondary-container">SECURE LINK ESTABLISHED</span>
+</div>
+</footer>
+<script src="repa-app.js" defer></script>
+</body></html>

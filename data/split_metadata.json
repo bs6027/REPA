@@ -1,0 +1,18 @@
+{
+  "train_rows": 9011,
+  "val_rows": 1968,
+  "test_rows": 1360,
+  "train_year_range": [
+    2016,
+    2023
+  ],
+  "val_year": 2024,
+  "test_year_range": [
+    2025,
+    2026
+  ],
+  "target": "engagement_rate_log",
+  "train_target_mean": 0.002006139248573616,
+  "val_target_mean": 0.001508683160491179,
+  "test_target_mean": 0.0022160822449557023
+}
