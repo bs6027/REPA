@@ -124,7 +124,7 @@ class EngagementPrediction(BaseModel):
     # 3-point engagement curve
     engagement_1h:   float = Field(description="T+1h prediction (log1p)")
     engagement_6h:   float = Field(description="T+6h prediction (log1p)")
-    engagement_48h:  float = Field(description="T+48h prediction (log1p)")
+    engagement_30d:  float = Field(description="T+30d prediction (log1p)")
 
     # Curve shape classifier
     curve_shape:           CurveShape = CurveShape.UNKNOWN

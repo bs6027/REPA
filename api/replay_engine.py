@@ -260,31 +260,44 @@ def _try_load_dataset2_from_parquet() -> Optional[List[PostIn]]:
 
 
 def _stub_predict(post: PostIn, rng: random.Random) -> EngagementPrediction:
-    """
-    Stub prediction function.
-    When Component 3 model is available, replace this with:
-        from model.multi_target_model import MultiTargetModel
-        model = MultiTargetModel.load("models/component3/best_model.pkl")
-        return model.predict(post)
-    """
     followers_log = math.log1p(post.followers_count)
-    hook   = post.hook_score or rng.uniform(0.2, 0.9)
-    collab = post.collab_score or rng.uniform(0.0, 0.5)
+    hook   = post.hook_score if post.hook_score is not None else 0.5
+    collab = post.collab_score or 0.3
     image_bonus = 0.3 if post.has_image else 0.0
 
-    base = 0.5 * followers_log * hook + collab * 0.8 + image_bonus
-    noise = rng.gauss(0, 0.15)
+    ts = post.timestamp
+    if isinstance(ts, str):
+        try:
+            from datetime import datetime as _dt
+            ts = _dt.fromisoformat(ts.replace("Z", "+00:00"))
+        except Exception:
+            ts = None
+    hour_of_day = ts.hour if ts else 12
+    time_bonus = (0.2 if 9 <= hour_of_day <= 12 else
+                  0.15 if 17 <= hour_of_day <= 20 else
+                  -0.1 if 0 <= hour_of_day <= 5 else 0.0)
 
-    likes_log    = max(0.0, base + noise + rng.gauss(0, 0.1))
-    reposts_log  = max(0.0, likes_log * 0.6 + rng.gauss(0, 0.08))
-    comments_log = max(0.0, likes_log * 0.4 + rng.gauss(0, 0.06))
+    base = 0.5 * followers_log * hook + collab * 0.8 + image_bonus + time_bonus
+
+    # Deterministic seed from ALL user-controllable inputs
+    ts_bucket = (ts.hour * 60 + (ts.minute if ts else 0)) // 30 if ts else 0
+    _seed = int(hashlib.md5(
+        f"{post.text_content[:80]}:{post.brand_name}:{post.followers_count}"
+        f":{round(hook, 2)}:{post.has_image}:{ts_bucket}".encode()
+    ).hexdigest(), 16) % (2 ** 31)
+    _det = random.Random(_seed)
+
+    noise        = _det.gauss(0, 0.05)
+    likes_log    = max(0.0, base + noise + _det.gauss(0, 0.03))
+    reposts_log  = max(0.0, likes_log * 0.6 + _det.gauss(0, 0.02))
+    comments_log = max(0.0, likes_log * 0.4 + _det.gauss(0, 0.02))
     er_log       = max(0.0, (likes_log + reposts_log + comments_log) / 3.0)
 
-    curve = rng.choices(_CURVE_SHAPES, weights=_CURVE_WEIGHTS, k=1)[0]
-    adj   = _CURVE_ADJ[curve]
+    curve  = _det.choices(_CURVE_SHAPES, weights=_CURVE_WEIGHTS, k=1)[0]
+    adj    = _CURVE_ADJ[curve]
     er_adj = er_log * (1.0 + adj)
 
-    conf = min(0.95, max(0.35, rng.uniform(0.4, 0.85)))
+    conf      = min(0.95, max(0.35, _det.uniform(0.4, 0.85)))
     half_band = er_adj * (1.0 - conf) * 0.5
 
     return EngagementPrediction(
@@ -295,7 +308,7 @@ def _stub_predict(post: PostIn, rng: random.Random) -> EngagementPrediction:
         engagement_rate_log=round(er_adj, 4),
         engagement_1h=round(er_adj * 0.25, 4),
         engagement_6h=round(er_adj * 0.60, 4),
-        engagement_48h=round(er_adj, 4),
+        engagement_30d=round(er_adj, 4),
         curve_shape=curve,
         curve_adjustment_pct=round(adj * 100, 1),
         confidence=round(conf, 3),
@@ -577,7 +590,7 @@ class ReplayEngine:
                     await self._pause_event.wait()
 
                     # ── Predict ───────────────────────────────────────
-                    pred, shap = _routes.predict_post_runtime_or_stub(post, self._rng)
+                    pred, shap = _routes.predict_post_runtime_or_stub(post, self._rng, use_replay_rng=True)
 
                     # ── Persist ───────────────────────────────────────
                     post_out = await _db.insert_post(post)
@@ -586,9 +599,12 @@ class ReplayEngine:
                     await _db.insert_prediction(post_out.id, pred, shap)
 
                     # ── Cache ─────────────────────────────────────────
-                    await _cache.set_latest_prediction(pred)
-                    await _cache.cache_prediction(post_out.id, pred)
-                    await _cache.cache_shap(post_out.id, shap)
+                    try:
+                        await _cache.set_latest_prediction(pred)
+                        await _cache.cache_prediction(post_out.id, pred)
+                        await _cache.cache_shap(post_out.id, shap)
+                    except Exception:
+                        pass  # Redis unavailable — continue without cache
 
                     # Update velocity baseline (rolling mean of er_log)
                     prev = brand_baselines.get(post.brand_name, pred.engagement_rate_log)
@@ -602,7 +618,12 @@ class ReplayEngine:
                         fp = hashlib.sha256(
                             f"{post.brand_name}:{a['alert_type'].value}:{idx}".encode()
                         ).hexdigest()[:16]
-                        if not await _cache.is_alert_duplicate(fp):
+                        is_dup = False
+                        try:
+                            is_dup = await _cache.is_alert_duplicate(fp)
+                        except Exception:
+                            pass  # Redis unavailable — allow alert through
+                        if not is_dup:
                             ao = await _db.insert_alert(
                                 alert_type=a["alert_type"],
                                 brand_name=post.brand_name,
@@ -633,7 +654,10 @@ class ReplayEngine:
                         time_since_post_minutes=sim_elapsed_min,
                         active_alerts=[a.alert_type.value for a in alert_outs],
                     )
-                    await _cache.set_agent_state(agent_status)
+                    try:
+                        await _cache.set_agent_state(agent_status)
+                    except Exception:
+                        pass  # Redis unavailable — WebSocket broadcast still works
                     await _ws.broadcast_agent_update(agent_status.model_dump())
 
                     # ── Confidence narrowing (simulated) ─────────────
@@ -673,7 +697,9 @@ class ReplayEngine:
                     if idx < total - 1:
                         next_ts   = posts[idx + 1].timestamp
                         gap_secs  = (next_ts - post.timestamp).total_seconds()
-                        sleep_secs = max(0.05, gap_secs / config.speed)
+                        # Cap at 2 s — CSV timestamps can span years; at any
+                        # speed the demo must remain fluid.
+                        sleep_secs = min(max(0.05, gap_secs / config.speed), 2.0)
                         try:
                             await asyncio.wait_for(
                                 self._stop_event.wait(), timeout=sleep_secs

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataset Topology - REPA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#050a15;color:#e2e8f0;font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw}
+#app{display:grid;grid-template-columns:270px 1fr 270px;height:100vh;width:100vw}
+#left,#right{background:rgba(8,18,38,0.97);padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+#left{border-right:1px solid rgba(0,200,255,0.15)}
+#right{border-left:1px solid rgba(0,200,255,0.15)}
+.panel-title{font-size:10px;font-weight:700;letter-spacing:2px;color:#00c8ff;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid rgba(0,200,255,0.18);margin-bottom:4px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:#94a3b8;padding:3px 0}
+.ldot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sbox{background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.15);border-radius:7px;padding:9px 10px}
+.sval{font-size:20px;font-weight:700;color:#00c8ff}
+.slbl{font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.fbtn{background:rgba(0,200,255,0.04);border:1px solid rgba(0,200,255,0.18);color:#94a3b8;border-radius:6px;padding:6px 10px;font-size:11px;cursor:pointer;text-align:left;width:100%;transition:all .18s;font-family:'Inter',sans-serif}
+.fbtn:hover{background:rgba(0,200,255,0.14);color:#00c8ff;border-color:rgba(0,200,255,0.45)}
+.fbtn.active{background:rgba(0,200,255,0.18);color:#00c8ff;border-color:rgba(0,200,255,0.55)}
+.fbtns{display:flex;flex-direction:column;gap:4px}
+#info-panel{background:rgba(0,200,255,0.04);border:1px solid rgba(0,200,255,0.18);border-radius:7px;padding:11px;min-height:110px}
+.info-idle{color:#475569;font-size:11px;text-align:center;margin-top:28px}
+.fc-card{background:rgba(0,200,255,0.04);border:1px solid rgba(0,200,255,0.12);border-radius:7px;padding:9px;margin-bottom:6px}
+.fc-title{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}
+.fc-row{display:flex;justify-content:space-between;align-items:center;padding:2.5px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.fc-row:last-child{border-bottom:none}
+.fc-name{font-size:10px;color:#94a3b8}
+.fc-tag{font-size:8px;padding:1px 5px;border-radius:3px;font-weight:700}
+.ti{background:rgba(0,200,255,0.15);color:#00c8ff}
+.tf{background:rgba(168,85,247,0.15);color:#c084fc}
+.ts{background:rgba(34,197,94,0.15);color:#4ade80}
+.tb{background:rgba(251,146,60,0.15);color:#fb923c}
+#center{position:relative;overflow:hidden}
+#canvas{display:block}
+#hdr{position:absolute;top:0;left:0;right:0;padding:12px 18px;background:linear-gradient(180deg,rgba(5,10,21,.98) 0%,transparent 100%);display:flex;align-items:center;justify-content:space-between;z-index:5;pointer-events:none}
+#hdr-btns{pointer-events:all;display:flex;gap:7px}
+.ptitle{font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#00c8ff}
+.psub{font-size:9px;color:#475569;margin-top:2px}
+.cbtn{background:rgba(0,200,255,0.09);border:1px solid rgba(0,200,255,0.3);color:#00c8ff;border-radius:6px;padding:5px 13px;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all .18s;font-family:'Inter',sans-serif}
+.cbtn:hover{background:rgba(0,200,255,0.22)}
+.cbtn.on{background:rgba(0,200,255,0.3);box-shadow:0 0 10px rgba(0,200,255,0.35)}
+#tt{position:absolute;background:rgba(4,12,28,0.97);border:1px solid rgba(0,200,255,0.4);border-radius:9px;padding:11px 15px;pointer-events:none;opacity:0;transition:opacity .18s;z-index:20;max-width:230px;font-size:11px}
+.ttn{font-weight:700;color:#00c8ff;font-size:12px;margin-bottom:3px}
+.ttg{font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.ttr{display:flex;justify-content:space-between;gap:14px;color:#94a3b8;margin:2px 0}
+.ttr span:last-child{color:#e2e8f0;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="left">
+    <div class="panel-title">Topology Legend</div>
+    <div id="legend"></div>
+    <div class="panel-title">Dataset Stats</div>
+    <div class="stats-grid">
+      <div class="sbox"><div class="sval">29</div><div class="slbl">Columns</div></div>
+      <div class="sbox"><div class="sval">16</div><div class="slbl">Brands</div></div>
+      <div class="sbox"><div class="sval">12.8K</div><div class="slbl">Posts</div></div>
+      <div class="sbox"><div class="sval">6</div><div class="slbl">Groups</div></div>
+    </div>
+    <div class="panel-title">Filter Groups</div>
+    <div class="fbtns" id="fbtns"></div>
+    <div class="panel-title">Node Info</div>
+    <div id="info-panel"><div class="info-idle">Hover a node to see its connections</div></div>
+  </div>
+  <div id="center">
+    <svg id="canvas"></svg>
+    <div id="hdr">
+      <div>
+        <div class="ptitle">Dataset Topology</div>
+        <div class="psub">cleaned_social_media_dataset1.csv — Feature Relationship Graph</div>
+      </div>
+      <div id="hdr-btns">
+        <button class="cbtn" id="btnReset">RESET</button>
+        <button class="cbtn" id="btnPulse">PULSE</button>
+        <button class="cbtn" id="btnCluster">CLUSTER</button>
+      </div>
+    </div>
+    <div id="tt"></div>
+  </div>
+  <div id="right">
+    <div class="panel-title">Feature Schema</div>
+    <div id="schema"></div>
+  </div>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+var GROUPS = {
+  content:    { label:'Content',     color:'#00c8ff' },
+  engagement: { label:'Engagement',  color:'#f59e0b' },
+  temporal:   { label:'Temporal',    color:'#a78bfa' },
+  account:    { label:'Account',     color:'#4ade80' },
+  quality:    { label:'Quality',     color:'#f87171' },
+  target:     { label:'Target/ID',   color:'#fb923c' }
+};
+
+var COLS = [
+  {id:'caption',       label:'caption',         grp:'content',    dt:'str',  desc:'Post caption text',           to:['hook_score','style_score','bert_emb']},
+  {id:'has_image',     label:'has_image',        grp:'content',    dt:'bool', desc:'Image present flag',          to:['engagement','bert_emb']},
+  {id:'caption_len',   label:'caption_len',      grp:'content',    dt:'int',  desc:'Character count of caption',  to:['hook_score','style_score']},
+  {id:'caption_words', label:'caption_words',    grp:'content',    dt:'int',  desc:'Word count of caption',       to:['hook_score','hashtag_density']},
+  {id:'mentions',      label:'mentions',         grp:'content',    dt:'str',  desc:'@mentioned accounts',         to:['collab_score']},
+  {id:'likes',         label:'likes',            grp:'engagement', dt:'int',  desc:'Raw like count',              to:['engagement','engagement_rate']},
+  {id:'comments',      label:'comments',         grp:'engagement', dt:'int',  desc:'Raw comment count',           to:['engagement','engagement_rate']},
+  {id:'repost',        label:'repost',           grp:'engagement', dt:'int',  desc:'Repost/share count',          to:['engagement','engagement_rate']},
+  {id:'views',         label:'views',            grp:'engagement', dt:'int',  desc:'Total view count',            to:['engagement','engagement_rate']},
+  {id:'engagement',    label:'engagement',       grp:'engagement', dt:'int',  desc:'Composite engagement score',  to:['engagement_rate','target_eng']},
+  {id:'engagement_rate',label:'engagement_rate', grp:'engagement', dt:'float',desc:'Engagement divided by followers',to:['target_eng','ml_matrix']},
+  {id:'date',          label:'date',             grp:'temporal',   dt:'str',  desc:'Post timestamp string',       to:['temporal_feat']},
+  {id:'year',          label:'year',             grp:'temporal',   dt:'int',  desc:'Year extracted from date',    to:['temporal_feat']},
+  {id:'month',         label:'month',            grp:'temporal',   dt:'int',  desc:'Month (1 to 12)',             to:['temporal_feat']},
+  {id:'repost_acct',   label:'repost_account',   grp:'account',    dt:'str',  desc:'Account that reposted',       to:['brand_voice_dev','collab_score']},
+  {id:'brand',         label:'brand',            grp:'account',    dt:'str',  desc:'Brand name (16 brands)',      to:['brand_voice_dev','ml_matrix']},
+  {id:'followers',     label:'followers',        grp:'account',    dt:'int',  desc:'Follower count of account',   to:['followers_log','collab_score']},
+  {id:'following',     label:'following',        grp:'account',    dt:'int',  desc:'Following count',             to:['collab_score']},
+  {id:'joined_date',   label:'joined_date',      grp:'account',    dt:'int',  desc:'Account join year',           to:['collab_score']},
+  {id:'likes_miss',    label:'likes_missing',    grp:'quality',    dt:'bool', desc:'Flag: likes data absent',     to:['eng_completeness']},
+  {id:'cmts_miss',     label:'comments_missing', grp:'quality',    dt:'bool', desc:'Flag: comments absent',       to:['eng_completeness']},
+  {id:'rp_miss',       label:'repost_missing',   grp:'quality',    dt:'bool', desc:'Flag: repost absent',         to:['eng_completeness']},
+  {id:'eng_completeness',label:'eng_completeness',grp:'quality',   dt:'int',  desc:'Available signals count (0-3)',to:['low_quality_post']},
+  {id:'low_quality_post',label:'low_quality_post',grp:'quality',   dt:'bool', desc:'Post below quality threshold',to:['ml_matrix']},
+  {id:'eng_c_check',   label:'eng_compl_check',  grp:'quality',    dt:'bool', desc:'Completeness validity flag',  to:['low_quality_post']},
+  {id:'eng_check',     label:'engagement_check', grp:'quality',    dt:'bool', desc:'Engagement validity flag',    to:['low_quality_post']},
+  {id:'lq_check',      label:'low_quality_check',grp:'quality',    dt:'bool', desc:'Combined quality gate',       to:['ml_matrix']},
+  {id:'scraper_order', label:'scraper_order',    grp:'target',     dt:'str',  desc:'Unique post ID from scraper', to:['ml_matrix']},
+  {id:'scraper_url',   label:'scraper_url',      grp:'target',     dt:'str',  desc:'Source URL for the post',     to:[]}
+];
+
+var FEATS = [
+  {id:'hook_score',    label:'Hook Score',        grp:'content',    desc:'Opening word quality, curiosity gap, rhythm'},
+  {id:'style_score',   label:'Style Composite',   grp:'content',    desc:'Narrative, inclusivity, specificity scores'},
+  {id:'bert_emb',      label:'BERT Embeddings',   grp:'content',    desc:'768-dim TwHIN-BERT semantic vector'},
+  {id:'hashtag_density',label:'Hashtag Density',  grp:'content',    desc:'Hashtag count normalized by word count'},
+  {id:'temporal_feat', label:'Temporal Features', grp:'temporal',   desc:'Peak hour/day, frequency, inter-post gap'},
+  {id:'collab_score',  label:'Collab Score',      grp:'account',    desc:'Mention authority x niche alignment x recency'},
+  {id:'followers_log', label:'Followers Log',     grp:'account',    desc:'log1p(followers) for normalised scale'},
+  {id:'brand_voice_dev',label:'Brand Voice Dev',  grp:'account',    desc:'Deviation from brand avg caption style'},
+  {id:'ml_matrix',     label:'ML Feature Matrix', grp:'target',     desc:'Final 800+ dim input to XGBoost model'},
+  {id:'target_eng',    label:'Target Eng Rate',   grp:'target',     desc:'log1p(engagement_rate) - primary target'}
+];
+
+var allNodes = COLS.map(function(c) { return {id:c.id,label:c.label,grp:c.grp,dt:c.dt,desc:c.desc,kind:'col'}; });
+FEATS.forEach(function(f) { allNodes.push({id:f.id,label:f.label,grp:f.grp,dt:'feat',desc:f.desc,kind:'feat'}); });
+
+var idSet = {};
+allNodes.forEach(function(n) { idSet[n.id] = true; });
+
+var allLinks = [];
+COLS.forEach(function(c) {
+  (c.to||[]).forEach(function(t) {
+    if (idSet[t]) allLinks.push({source:c.id, target:t});
+  });
+});
+
+function nodeColor(d) { return (GROUPS[d.grp]||{color:'#888'}).color; }
+function nodeR(d) {
+  if (d.kind === 'feat') return 20;
+  if (d.id === 'engagement' || d.id === 'engagement_rate' || d.id === 'followers') return 15;
+  return 10;
+}
+
+// Build legend
+var legendEl = document.getElementById('legend');
+Object.keys(GROUPS).forEach(function(k) {
+  var g = GROUPS[k];
+  var d = document.createElement('div'); d.className = 'legend-item';
+  d.innerHTML = '<div class="ldot" style="background:'+g.color+'"></div><span>'+g.label+'</span>';
+  legendEl.appendChild(d);
+});
+
+// Build schema
+var schemaEl = document.getElementById('schema');
+Object.keys(GROUPS).forEach(function(gk) {
+  var gv = GROUPS[gk];
+  var cols = COLS.filter(function(c) { return c.grp === gk; });
+  if (!cols.length) return;
+  var card = document.createElement('div'); card.className = 'fc-card';
+  var html = '<div class="fc-title" style="color:'+gv.color+'">'+gv.label+'</div>';
+  cols.forEach(function(c) {
+    var tc = {str:'ts',int:'ti',float:'tf',bool:'tb'}[c.dt]||'ti';
+    html += '<div class="fc-row"><span class="fc-name">'+c.label+'</span><span class="fc-tag '+tc+'">'+c.dt+'</span></div>';
+  });
+  card.innerHTML = html;
+  schemaEl.appendChild(card);
+});
+
+// D3 graph
+var centerEl = document.getElementById('center');
+var W = centerEl.clientWidth;
+var H = centerEl.clientHeight;
+
+var svgEl = d3.select('#canvas')
+  .attr('width', W)
+  .attr('height', H);
+
+var g = svgEl.append('g');
+
+svgEl.call(d3.zoom().scaleExtent([0.15,4]).on('zoom', function(e) { g.attr('transform', e.transform); }));
+
+var defs = svgEl.append('defs');
+var filt = defs.append('filter').attr('id','glow').attr('x','-50%').attr('y','-50%').attr('width','200%').attr('height','200%');
+filt.append('feGaussianBlur').attr('in','SourceGraphic').attr('stdDeviation','4').attr('result','blur');
+var mer = filt.append('feMerge');
+mer.append('feMergeNode').attr('in','blur');
+mer.append('feMergeNode').attr('in','SourceGraphic');
+
+defs.append('marker').attr('id','arr').attr('viewBox','0 -4 8 8').attr('refX',26).attr('markerWidth',5).attr('markerHeight',5).attr('orient','auto')
+  .append('path').attr('d','M0,-4L8,0L0,4').attr('fill','rgba(0,200,255,0.25)');
+
+var linkSel = g.append('g').selectAll('line').data(allLinks).join('line')
+  .attr('stroke', function(d) {
+    var s = allNodes.find(function(n) { return n.id===d.source; });
+    return s ? nodeColor(s)+'44' : '#ffffff22';
+  })
+  .attr('stroke-width', 1.2)
+  .attr('marker-end','url(#arr)')
+  .attr('opacity', 0.7);
+
+var nodeSel = g.append('g').selectAll('circle').data(allNodes).join('circle')
+  .attr('r', nodeR)
+  .attr('fill', function(d) { return nodeColor(d)+(d.kind==='feat'?'cc':'44'); })
+  .attr('stroke', nodeColor)
+  .attr('stroke-width', function(d) { return d.kind==='feat' ? 2.5 : 1.5; })
+  .style('cursor','pointer')
+  .attr('filter', function(d) { return d.kind==='feat' ? 'url(#glow)' : 'none'; });
+
+var labelSel = g.append('g').selectAll('text').data(allNodes).join('text')
+  .attr('text-anchor','middle')
+  .attr('fill', nodeColor)
+  .attr('font-size', function(d) { return d.kind==='feat' ? 8 : 7; })
+  .attr('font-family','Inter,sans-serif')
+  .attr('font-weight', function(d) { return d.kind==='feat' ? 700 : 400; })
+  .attr('pointer-events','none')
+  .text(function(d) { return d.label.length>13 ? d.label.slice(0,11)+'...' : d.label; });
+
+var sim = d3.forceSimulation(allNodes)
+  .force('link', d3.forceLink(allLinks).id(function(d){return d.id;}).distance(95).strength(0.35))
+  .force('charge', d3.forceManyBody().strength(-220))
+  .force('center', d3.forceCenter(W/2, H/2))
+  .force('collide', d3.forceCollide(function(d){return nodeR(d)+14;}))
+  .on('tick', function() {
+    linkSel
+      .attr('x1', function(d) { return d.source.x; })
+      .attr('y1', function(d) { return d.source.y; })
+      .attr('x2', function(d) { return d.target.x; })
+      .attr('y2', function(d) { return d.target.y; });
+    nodeSel.attr('cx', function(d){return d.x;}).attr('cy', function(d){return d.y;});
+    labelSel.attr('x', function(d){return d.x;}).attr('y', function(d){return d.y + nodeR(d) + 10;});
+  });
+
+nodeSel.call(d3.drag()
+  .on('start', function(e,d) { if(!e.active) sim.alphaTarget(0.3).restart(); d.fx=d.x; d.fy=d.y; })
+  .on('drag',  function(e,d) { d.fx=e.x; d.fy=e.y; })
+  .on('end',   function(e,d) { if(!e.active) sim.alphaTarget(0); d.fx=null; d.fy=null; })
+);
+
+var tt = document.getElementById('tt');
+
+nodeSel.on('mouseover', function(event, d) {
+  var conn = new Set([d.id]);
+  allLinks.forEach(function(l) {
+    var si = l.source.id||l.source, ti = l.target.id||l.target;
+    if (si===d.id) conn.add(ti);
+    if (ti===d.id) conn.add(si);
+  });
+  nodeSel.attr('opacity', function(n) { return conn.has(n.id) ? 1 : 0.12; });
+  linkSel.attr('opacity', function(l) {
+    var si = l.source.id||l.source, ti = l.target.id||l.target;
+    return (si===d.id||ti===d.id) ? 1 : 0.04;
+  });
+  var nc = allLinks.filter(function(l) {
+    return (l.source.id||l.source)===d.id||(l.target.id||l.target)===d.id;
+  }).length;
+  var gr = GROUPS[d.grp]||{label:d.grp};
+  tt.innerHTML = '<div class="ttn">'+d.label+'</div>'
+    +'<div class="ttg">'+gr.label+'</div>'
+    +'<div class="ttr"><span>Type</span><span>'+d.dt+'</span></div>'
+    +'<div class="ttr"><span>Kind</span><span>'+(d.kind==='feat'?'Engineered Feature':'CSV Column')+'</span></div>'
+    +'<div class="ttr"><span>Connections</span><span>'+nc+'</span></div>'
+    +'<div style="margin-top:6px;font-size:9px;color:#94a3b8;line-height:1.4">'+d.desc+'</div>';
+  tt.style.opacity = 1;
+  var rect = document.getElementById('center').getBoundingClientRect();
+  var ex = event.clientX - rect.left;
+  var ey = event.clientY - rect.top;
+  tt.style.left = (ex+14)+'px';
+  tt.style.top  = (ey-14)+'px';
+
+  var ip = document.getElementById('info-panel');
+  ip.innerHTML = '<div style="font-size:11px;font-weight:700;color:'+nodeColor(d)+';margin-bottom:5px">'+d.label+'</div>'
+    +'<div style="font-size:9px;color:#64748b;margin-bottom:7px">'+gr.label+' | '+d.dt+'</div>'
+    +'<div style="font-size:10px;color:#94a3b8;line-height:1.5">'+d.desc+'</div>'
+    +'<div style="font-size:9px;color:#475569;margin-top:7px">'+nc+' connection'+(nc!==1?'s':'')+'</div>';
+});
+
+nodeSel.on('mouseout', function() {
+  nodeSel.attr('opacity', 1);
+  linkSel.attr('opacity', 0.7);
+  tt.style.opacity = 0;
+});
+
+// Filter buttons
+var fbtnsEl = document.getElementById('fbtns');
+var filterKeys = ['all'].concat(Object.keys(GROUPS));
+filterKeys.forEach(function(key) {
+  var lbl = key === 'all' ? 'Show All' : GROUPS[key].label;
+  var btn = document.createElement('button');
+  btn.className = 'fbtn' + (key==='all' ? ' active' : '');
+  btn.textContent = lbl;
+  btn.onclick = function() {
+    document.querySelectorAll('.fbtn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    if (key === 'all') {
+      nodeSel.attr('opacity', 1);
+      linkSel.attr('opacity', 0.7);
+    } else {
+      nodeSel.attr('opacity', function(d) { return d.grp===key ? 1 : 0.08; });
+      linkSel.attr('opacity', function(l) {
+        var sn = allNodes.find(function(n) { return n.id===(l.source.id||l.source); });
+        var tn = allNodes.find(function(n) { return n.id===(l.target.id||l.target); });
+        return (sn && sn.grp===key)||(tn && tn.grp===key) ? 0.9 : 0.04;
+      });
+    }
+  };
+  fbtnsEl.appendChild(btn);
+});
+
+// Control buttons
+var pulseInt = null;
+document.getElementById('btnReset').onclick = function() {
+  allNodes.forEach(function(d) { d.fx=null; d.fy=null; });
+  sim.alpha(0.6).restart();
+};
+document.getElementById('btnPulse').onclick = function() {
+  var on = this.classList.toggle('on');
+  if (on) {
+    var t = 0;
+    pulseInt = setInterval(function() {
+      t += 0.05;
+      nodeSel.attr('r', function(d) { return nodeR(d)*(1+0.18*Math.sin(t+allNodes.indexOf(d)*0.4)); });
+    }, 50);
+  } else {
+    clearInterval(pulseInt);
+    nodeSel.attr('r', nodeR);
+  }
+};
+var clustered = false;
+document.getElementById('btnCluster').onclick = function() {
+  clustered = !clustered;
+  this.classList.toggle('on', clustered);
+  var gkeys = Object.keys(GROUPS);
+  var ang = (2*Math.PI)/gkeys.length;
+  var R = Math.min(W,H)*0.28;
+  if (clustered) {
+    allNodes.forEach(function(d) {
+      var gi = gkeys.indexOf(d.grp);
+      var a = ang*gi;
+      d.fx = W/2 + R*Math.cos(a) + (Math.random()-0.5)*55;
+      d.fy = H/2 + R*Math.sin(a) + (Math.random()-0.5)*55;
+    });
+  } else {
+    allNodes.forEach(function(d) { d.fx=null; d.fy=null; });
+  }
+  sim.alpha(0.5).restart();
+};
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>

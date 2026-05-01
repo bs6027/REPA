@@ -129,9 +129,8 @@
 <a class="font-inter tracking-tight uppercase text-[11px] font-bold text-[#00D1FF] border-b-2 border-[#00D1FF] pb-1 whitespace-nowrap" href="What-If_Lab.html">What-If Lab</a>
 <a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="signal_intel.html">Signal Intel</a>
 <a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="deep-dive.html">Deep-Dive</a>
-<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="instant_scoring.html">Instant Scoring</a>
 <a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="mobile_gateway.html">Gateway</a>
-<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="A-B_compare.html">A/B Arena</a>
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="topology.html">Topology</a>
 </nav>
 <!-- Icons: pinned right -->
 <div class="ml-auto flex items-center gap-4 text-[#00D1FF]">
@@ -163,17 +162,13 @@
 <span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
 <span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Deep-Dive</span>
 </a>
-<a href="instant_scoring.html" class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 cursor-pointer transition-all">
-<span class="material-symbols-outlined" data-icon="biotech">biotech</span>
-<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Instant Scoring</span>
-</a>
 <a href="mobile_gateway.html" class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 cursor-pointer transition-all">
 <span class="material-symbols-outlined" data-icon="qr_code_scanner">qr_code_scanner</span>
 <span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Gateway</span>
 </a>
-<a href="A-B_compare.html" class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 cursor-pointer transition-all">
-<span class="material-symbols-outlined" data-icon="swords">swords</span>
-<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">A/B Arena</span>
+<a href="topology.html" class="flex items-center h-12 px-6 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 cursor-pointer transition-all">
+<span class="material-symbols-outlined" data-icon="share">share</span>
+<span class="font-mono text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Topology</span>
 </a>
 </div>
 </aside>
@@ -185,7 +180,13 @@
 <div class="glass-panel p-6 accent-strip">
 <div class="flex items-center justify-between mb-6">
 <h2 class="font-headline-md text-headline-md uppercase tracking-tight text-primary">Content Architect</h2>
-<span class="font-mono text-[10px] text-[#00D1FF]/60">ID: LAB_SIM_882</span>
+<div class="flex items-center gap-3">
+  <span class="font-mono text-[10px] text-[#00D1FF]/60">ID: LAB_SIM_882</span>
+  <span id="whatif-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono border border-[#00D1FF]/20 bg-[#00D1FF]/5 text-slate-500">
+    <span id="whatif-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+    <span id="whatif-status-text">OFFLINE</span>
+  </span>
+</div>
 </div>
 <!-- Text Draft Area -->
 <div class="space-y-4">
@@ -193,89 +194,53 @@
 <div class="relative group">
 <textarea class="w-full h-64 bg-surface-container-low border-b border-outline-variant focus:border-primary-container outline-none p-4 font-data-point text-data-point text-on-surface resize-none transition-colors" placeholder="Input tactical post content for simulation..." data-repa="whatif-input">Accelerating edge computation for the next decade of AI agents. The REPA Engine v2.4 introduces tactical decision layering for high-stakes environments. </textarea>
 <div class="absolute bottom-4 right-4 flex gap-2">
-<button class="px-3 py-1 bg-primary-container text-on-primary-container font-label-caps text-[10px] rounded-sm hover:opacity-90 transition-all active:scale-95">RE-SYNC</button>
+<button id="whatif-resync-btn" class="px-3 py-1 bg-primary-container text-on-primary-container font-label-caps text-[10px] rounded-sm hover:opacity-90 transition-all active:scale-95">RE-SYNC</button>
 </div>
 </div>
+</div>
+<!-- Brand + Followers inputs -->
+<div class="grid grid-cols-2 gap-4 mt-4">
+  <div class="space-y-1">
+    <label class="font-label-caps text-[10px] text-slate-500">BRAND_IDENTITY</label>
+    <input id="whatif-brand-input" type="text" value="REPA" placeholder="e.g. REPA, NikeTech" class="w-full bg-surface-container-low border border-outline-variant/40 focus:border-primary-container/60 outline-none px-3 py-2 font-mono text-[12px] text-on-surface rounded-sm transition-colors" />
+  </div>
+  <div class="space-y-1">
+    <label class="font-label-caps text-[10px] text-slate-500">FOLLOWERS_COUNT</label>
+    <input id="whatif-followers-input" type="number" min="100" value="50000" placeholder="50000" class="w-full bg-surface-container-low border border-outline-variant/40 focus:border-primary-container/60 outline-none px-3 py-2 font-mono text-[12px] text-on-surface rounded-sm transition-colors" />
+  </div>
+</div>
+<!-- RUN SIMULATION button -->
+<div class="mt-4 flex items-center gap-3">
+  <button id="whatif-run-btn" class="flex-1 py-3 bg-gradient-to-r from-[#00D1FF]/20 to-[#00D1FF]/10 border border-[#00D1FF]/40 text-[#00D1FF] font-label-caps text-[11px] uppercase tracking-widest rounded-sm hover:bg-[#00D1FF]/20 hover:border-[#00D1FF]/70 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+    <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+    RUN SIMULATION
+  </button>
+  <button id="whatif-reset-btn" class="px-4 py-3 border border-outline-variant/30 text-slate-500 font-label-caps text-[10px] uppercase tracking-widest rounded-sm hover:border-slate-500/50 hover:text-slate-400 active:scale-[0.98] transition-all">
+    RESET
+  </button>
 </div>
 <!-- Simulation Parameters -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
-<div class="space-y-6">
-<div class="space-y-3">
-<div class="flex justify-between items-center">
-<label class="font-label-caps text-label-caps text-slate-400">BRAND_WEIGHT</label>
-<span class="font-data-point text-[14px] text-primary">82%</span>
-</div>
-<input class="w-full accent-primary-container bg-surface-container-highest h-1 rounded-full appearance-none cursor-pointer" type="range" value="82"/>
-</div>
-<div class="space-y-3">
-<div class="flex justify-between items-center">
-<label class="font-label-caps text-label-caps text-slate-400">POSTING_WINDOW</label>
-<span class="font-data-point text-[14px] text-primary">T+02:00</span>
-</div>
-<input class="w-full accent-primary-container bg-surface-container-highest h-1 rounded-full appearance-none cursor-pointer" type="range" value="45"/>
-</div>
-</div>
-<div class="space-y-4">
-<label class="font-label-caps text-label-caps text-slate-400">MEDIA_CHANNELS</label>
-<div class="grid grid-cols-2 gap-3">
-<label class="flex items-center gap-3 p-3 bg-surface-container-low border border-outline-variant/30 rounded-sm cursor-pointer hover:border-primary/50 transition-all">
-<input checked="" class="form-checkbox bg-transparent border-primary-container text-primary-container rounded-sm" type="checkbox"/>
-<span class="font-mono text-[11px] text-on-surface">STATIC_IMG</span>
-</label>
-<label class="flex items-center gap-3 p-3 bg-surface-container-low border border-outline-variant/30 rounded-sm cursor-pointer hover:border-primary/50 transition-all">
-<input class="form-checkbox bg-transparent border-primary-container text-primary-container rounded-sm" type="checkbox"/>
-<span class="font-mono text-[11px] text-on-surface">VIDEO_RAW</span>
-</label>
-<label class="flex items-center gap-3 p-3 bg-surface-container-low border border-outline-variant/30 rounded-sm cursor-pointer hover:border-primary/50 transition-all">
-<input checked="" class="form-checkbox bg-transparent border-primary-container text-primary-container rounded-sm" type="checkbox"/>
-<span class="font-mono text-[11px] text-on-surface">INFOGRAPHIC</span>
-</label>
-<label class="flex items-center gap-3 p-3 bg-surface-container-low border border-outline-variant/30 rounded-sm cursor-pointer hover:border-primary/50 transition-all">
-<input class="form-checkbox bg-transparent border-primary-container text-primary-container rounded-sm" type="checkbox"/>
-<span class="font-mono text-[11px] text-on-surface">EXT_LINK</span>
-</label>
-</div>
-</div>
-</div>
 </div>
 <!-- Suggested Improvements Grid -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-<!-- Suggestion 1 -->
-<div class="glass-panel p-4 border-l-2 border-primary-container/50 hover:border-primary-container transition-all group">
-<div class="flex items-center gap-2 mb-3">
-<span class="material-symbols-outlined text-[18px] text-primary">auto_awesome</span>
-<h3 class="font-label-caps text-[11px] text-on-surface">Hook Improvement</h3>
-</div>
-<p class="text-[13px] text-slate-400 mb-4 leading-relaxed">Consider leading with the latency metric (24ms) to grab analyst attention immediately.</p>
-<button class="w-full py-1.5 border border-primary-container/30 font-label-caps text-[10px] text-primary hover:bg-primary-container hover:text-on-primary-container transition-all">APPLY_PATCH</button>
-</div>
-<!-- Suggestion 2 -->
-<div class="glass-panel p-4 border-l-2 border-secondary-container/50 hover:border-secondary-container transition-all group">
-<div class="flex items-center gap-2 mb-3">
-<span class="material-symbols-outlined text-[18px] text-secondary-container">schedule</span>
-<h3 class="font-label-caps text-[11px] text-on-surface">Timing Optimization</h3>
-</div>
-<p class="text-[13px] text-slate-400 mb-4 leading-relaxed">Engagement velocity peaks in 42 minutes for the 'Engineering' cluster. Delay suggested.</p>
-<button class="w-full py-1.5 border border-secondary-container/30 font-label-caps text-[10px] text-secondary-container hover:bg-secondary-container hover:text-on-secondary-container transition-all">RESCHEDULE</button>
-</div>
-<!-- Suggestion 3 -->
-<div class="glass-panel p-4 border-l-2 border-tertiary-container/50 hover:border-tertiary-container transition-all group">
-<div class="flex items-center gap-2 mb-3">
-<span class="material-symbols-outlined text-[18px] text-tertiary-container">tag</span>
-<h3 class="font-label-caps text-[11px] text-on-surface">Hashtag Alignment</h3>
-</div>
-<p class="text-[13px] text-slate-400 mb-4 leading-relaxed">Add #EdgeAI and #DecisionOps to tap into trending tactical search nodes.</p>
-<button class="w-full py-1.5 border border-tertiary-container/30 font-label-caps text-[10px] text-tertiary-container hover:bg-tertiary-container hover:text-on-tertiary-container transition-all">APPEND_TAGS</button>
-</div>
-</div>
+
 </div>
 <!-- Right Column: Real-time Projection -->
 <div class="col-span-12 lg:col-span-5 space-y-gutter">
-<div class="glass-panel h-full accent-strip">
+<div class="glass-panel h-full accent-strip relative">
+<!-- Loading overlay -->
+<div id="whatif-loading-overlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0A0A0B]/80 backdrop-blur-sm rounded hidden">
+  <div class="flex flex-col items-center gap-4">
+    <div class="relative w-12 h-12">
+      <div class="absolute inset-0 border-2 border-[#00D1FF]/20 rounded-full"></div>
+      <div class="absolute inset-0 border-2 border-transparent border-t-[#00D1FF] rounded-full animate-spin"></div>
+    </div>
+    <p class="font-mono text-[11px] text-[#00D1FF] tracking-widest uppercase" id="whatif-loading-text">Predicting engagement...</p>
+  </div>
+</div>
 <div class="p-6 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-low/30">
 <h2 class="font-headline-md text-headline-md uppercase tracking-tight text-primary">Impact Projection</h2>
 <div class="px-2 py-1 bg-secondary-container/10 border border-secondary-container/30 rounded-sm">
-<span class="font-mono text-[10px] text-secondary-container">LIVE_SIMULATION</span>
+<span class="font-mono text-[10px] text-secondary-container" id="whatif-sim-label">AWAITING_INPUT</span>
 </div>
 </div>
 <div class="p-6 space-y-8">
@@ -283,31 +248,31 @@
 <div class="text-center py-10 relative overflow-hidden rounded-lg bg-surface-container-low/20">
 <div class="absolute inset-0 bg-gradient-to-b from-primary-container/5 to-transparent opacity-30"></div>
 <div class="relative z-10">
-<div class="font-mono text-[12px] text-slate-500 uppercase tracking-[0.2em] mb-2">Simulated Engagement Delta</div>
+<div class="font-mono text-[12px] text-slate-500 uppercase tracking-[0.2em] mb-2" data-repa="whatif-delta-label">Engagement Score (0–100)</div>
 <div class="font-display-lg text-[64px] text-secondary-container glow-sm leading-none flex items-center justify-center gap-4" data-repa="whatif-score">
 <span class="material-symbols-outlined text-4xl">trending_up</span>
-                                    +0.42%
+                                    —
                                 </div>
-<div class="font-mono text-[14px] text-secondary-container/80 mt-2 uppercase tracking-widest" data-repa="whatif-summary">PROBABLE LIFT</div>
+<div class="font-mono text-[14px] text-secondary-container/80 mt-2 uppercase tracking-widest" data-repa="whatif-summary">AWAITING SIMULATION</div>
 </div>
 </div>
 <!-- Prediction Metrics -->
 <div class="grid grid-cols-2 gap-4">
 <div class="bg-surface-container-high/40 p-4 border border-outline-variant/10 rounded-sm">
 <div class="font-label-caps text-[10px] text-slate-500 mb-1">VIRALITY_INDEX</div>
-<div class="font-data-point text-[20px] text-on-surface">68.2 <span class="text-[12px] text-slate-500">/100</span></div>
+<div class="font-data-point text-[20px] text-on-surface" data-repa="whatif-virality">68.2 <span class="text-[12px] text-slate-500">/100</span></div>
 </div>
 <div class="bg-surface-container-high/40 p-4 border border-outline-variant/10 rounded-sm">
 <div class="font-label-caps text-[10px] text-slate-500 mb-1">REACH_ESTIMATE</div>
-<div class="font-data-point text-[20px] text-on-surface">12.4K</div>
+<div class="font-data-point text-[20px] text-on-surface" data-repa="whatif-reach">12.4K</div>
 </div>
 </div>
 <!-- AI Predictor Scanning Component -->
 <div class="relative h-48 bg-surface-container-lowest border border-[#00D1FF]/20 rounded-sm overflow-hidden">
 <div class="absolute inset-0 flex flex-col justify-between p-4 z-10">
 <div class="flex justify-between font-mono text-[10px] text-[#00D1FF]">
-<span>CONFIDENCE: 0.94</span>
-<span>MODEL: V4-THETA</span>
+<span data-repa="whatif-confidence">CONFIDENCE: 0.94</span>
+<span data-repa="whatif-model">MODEL: V4-THETA</span>
 </div>
 <div class="flex-1 flex items-center justify-center">
 <div class="w-full space-y-2">
@@ -322,7 +287,7 @@
 </div>
 </div>
 </div>
-<div class="font-mono text-[10px] text-[#00D1FF]/50 text-center uppercase">Scanning audience segments...</div>
+<div class="font-mono text-[10px] text-[#00D1FF]/50 text-center uppercase" data-repa="whatif-scan-status">Scanning audience segments...</div>
 </div>
 <!-- Background Graph Style -->
 <div class="absolute inset-0 opacity-20 pointer-events-none">
@@ -336,26 +301,35 @@
 <div class="space-y-4">
 <h4 class="font-label-caps text-[11px] text-slate-400">SECTOR_INFLUENCE_MAP</h4>
 <div class="space-y-3">
-<div class="flex items-center gap-4">
-<span class="font-mono text-[10px] w-24">FIN_TECH</span>
-<div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden">
-<div class="h-full bg-primary-container" style="width: 75%;"></div>
+<!-- Sector row 0 -->
+<div class="space-y-1.5">
+  <div class="flex justify-between items-center gap-2">
+    <span class="font-mono text-[10px] text-slate-300 leading-none" data-repa="whatif-sector-label-0">FIN_TECH</span>
+    <span class="font-mono text-[10px] text-primary shrink-0" data-repa="whatif-sector-value-0">75%</span>
+  </div>
+  <div class="h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+    <div class="h-full bg-primary-container transition-all duration-500" style="width: 75%;" data-repa="whatif-sector-bar-0"></div>
+  </div>
 </div>
-<span class="font-mono text-[10px] text-primary">75%</span>
+<!-- Sector row 1 -->
+<div class="space-y-1.5">
+  <div class="flex justify-between items-center gap-2">
+    <span class="font-mono text-[10px] text-slate-300 leading-none" data-repa="whatif-sector-label-1">DEV_OPS</span>
+    <span class="font-mono text-[10px] text-primary shrink-0" data-repa="whatif-sector-value-1">92%</span>
+  </div>
+  <div class="h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+    <div class="h-full bg-primary-container transition-all duration-500" style="width: 92%;" data-repa="whatif-sector-bar-1"></div>
+  </div>
 </div>
-<div class="flex items-center gap-4">
-<span class="font-mono text-[10px] w-24">DEV_OPS</span>
-<div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden">
-<div class="h-full bg-primary-container" style="width: 92%;"></div>
-</div>
-<span class="font-mono text-[10px] text-primary">92%</span>
-</div>
-<div class="flex items-center gap-4">
-<span class="font-mono text-[10px] w-24">VENTURE</span>
-<div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden">
-<div class="h-full bg-primary-container" style="width: 48%;"></div>
-</div>
-<span class="font-mono text-[10px] text-primary">48%</span>
+<!-- Sector row 2 -->
+<div class="space-y-1.5">
+  <div class="flex justify-between items-center gap-2">
+    <span class="font-mono text-[10px] text-slate-300 leading-none" data-repa="whatif-sector-label-2">VENTURE</span>
+    <span class="font-mono text-[10px] text-primary shrink-0" data-repa="whatif-sector-value-2">48%</span>
+  </div>
+  <div class="h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+    <div class="h-full bg-primary-container transition-all duration-500" style="width: 48%;" data-repa="whatif-sector-bar-2"></div>
+  </div>
 </div>
 </div>
 </div>
@@ -375,5 +349,5 @@
 <span class="font-mono text-[10px] font-medium text-slate-600 hover:text-white transition-colors cursor-default">AGENT_HEALTH: OPTIMAL</span>
 </div>
 </footer>
-<script src="repa-app.js" defer></script>
+<script src="repa-app.js?v=9" defer></script>
 </body></html>

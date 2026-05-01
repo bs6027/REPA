@@ -2,6 +2,7 @@ Context-Aware Temporal Engagement Prediction (CATEP)
 
 we validated our feature engineering on a structured synthetic dataset, and trained our final model on real scraped Twitter data.
 
+
 The core problem with most engagement prediction models is they treat a post as a static object — they look at the caption, count the hashtags, check the time, and output a number. But real engagement is dynamic and relational — it depends on who sees the post, when in a trend cycle it lands, what conversation is already happening, and how the network amplifies it.
 
 Caption rewriter

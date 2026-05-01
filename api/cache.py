@@ -52,14 +52,24 @@ TTL_ALERT_DEDUP  = 30      # 30 s dedup window
 VELOCITY_MAX_LEN = 200     # keep last N velocity readings per brand
 
 # ---------------------------------------------------------------------------
+# In-memory fallback store (used when Redis is unavailable)
+# ---------------------------------------------------------------------------
+# Stores critical singleton keys so that agent state, replay state, and
+# alert dedup all work within the same process lifetime without Redis.
+
+_mem_store: Dict[str, Any] = {}
+
+
+# ---------------------------------------------------------------------------
 # Client lifecycle
 # ---------------------------------------------------------------------------
 
 _redis: Optional[Redis] = None
+_redis_available: bool = False
 
 
 async def init_redis(url: str = REDIS_URL_DEFAULT) -> Redis:
-    global _redis
+    global _redis, _redis_available
     _redis = aioredis.from_url(
         url,
         encoding="utf-8",
@@ -67,6 +77,7 @@ async def init_redis(url: str = REDIS_URL_DEFAULT) -> Redis:
         max_connections=20,
     )
     await _redis.ping()
+    _redis_available = True
     logger.info("Redis connected: %s", url)
     return _redis
 
@@ -80,8 +91,8 @@ async def close_redis() -> None:
 
 
 def get_redis() -> Redis:
-    if _redis is None:
-        raise RuntimeError("Redis not initialised. Call init_redis() first.")
+    if not _redis_available or _redis is None:
+        raise RuntimeError("Redis not available.")
     return _redis
 
 
@@ -216,13 +227,22 @@ async def get_brand_baseline_lpm(brand_name: str) -> float:
 async def is_alert_duplicate(fingerprint: str) -> bool:
     """
     Return True if this alert fingerprint was seen within ALERT_DEDUP_TTL.
-    Atomically marks it as seen on first call (SET NX EX pattern).
+    Falls back to an in-memory set when Redis is unavailable.
     """
-    result = await get_redis().set(
-        f"{PREFIX_ALERT_DEDUP}{fingerprint}", "1",
-        ex=TTL_ALERT_DEDUP, nx=True
-    )
-    return result is None   # None = key already existed → duplicate
+    dedup_key = f"{PREFIX_ALERT_DEDUP}{fingerprint}"
+    try:
+        result = await get_redis().set(
+            dedup_key, "1",
+            ex=TTL_ALERT_DEDUP, nx=True
+        )
+        return result is None   # None = key already existed → duplicate
+    except Exception:
+        pass
+    # In-memory fallback: use _mem_store as a simple seen-set
+    if dedup_key in _mem_store:
+        return True
+    _mem_store[dedup_key] = True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -231,11 +251,25 @@ async def is_alert_duplicate(fingerprint: str) -> bool:
 
 
 async def set_agent_state(state: AgentStatus) -> None:
-    await get_redis().set(KEY_AGENT_STATE, state.model_dump_json())
+    """Persist agent state to Redis with in-memory fallback."""
+    payload = state.model_dump_json()
+    _mem_store[KEY_AGENT_STATE] = payload          # always write in-memory
+    try:
+        await get_redis().set(KEY_AGENT_STATE, payload)
+    except Exception:
+        pass  # Redis unavailable — in-memory copy is sufficient
 
 
 async def get_agent_state() -> Optional[AgentStatus]:
-    raw = await get_redis().get(KEY_AGENT_STATE)
+    """Read agent state from Redis, falling back to in-memory store."""
+    try:
+        raw = await get_redis().get(KEY_AGENT_STATE)
+        if raw:
+            return AgentStatus.model_validate_json(raw)
+    except Exception:
+        pass
+    # Redis unavailable — use in-memory fallback
+    raw = _mem_store.get(KEY_AGENT_STATE)
     return AgentStatus.model_validate_json(raw) if raw else None
 
 
@@ -245,11 +279,25 @@ async def get_agent_state() -> Optional[AgentStatus]:
 
 
 async def set_replay_state(state: Dict[str, Any]) -> None:
-    await get_redis().set(KEY_REPLAY_STATE, json.dumps(state, default=str))
+    """Persist replay state to Redis with in-memory fallback."""
+    payload = json.dumps(state, default=str)
+    _mem_store[KEY_REPLAY_STATE] = payload         # always write in-memory
+    try:
+        await get_redis().set(KEY_REPLAY_STATE, payload)
+    except Exception:
+        pass  # Redis unavailable — in-memory copy is sufficient
 
 
 async def get_replay_state() -> Optional[Dict[str, Any]]:
-    raw = await get_redis().get(KEY_REPLAY_STATE)
+    """Read replay state from Redis, falling back to in-memory store."""
+    try:
+        raw = await get_redis().get(KEY_REPLAY_STATE)
+        if raw:
+            return json.loads(raw)
+    except Exception:
+        pass
+    # Redis unavailable — use in-memory fallback
+    raw = _mem_store.get(KEY_REPLAY_STATE)
     return json.loads(raw) if raw else None
 
 

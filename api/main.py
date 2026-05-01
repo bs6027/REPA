@@ -48,6 +48,7 @@ from fastapi import FastAPI, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 import cache as _cache
 import db as _db
@@ -429,7 +430,7 @@ async def live_stream_anon(ws: WebSocket):
 
 
 # ---------------------------------------------------------------------------
-# Root
+# Root JSON response (must be before StaticFiles catch-all)
 # ---------------------------------------------------------------------------
 
 
@@ -452,6 +453,18 @@ async def root():
             "6_dashboard_ui":     "connect to ws://<host>/live/stream",
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# Static files — MUST be last (catch-all for frontend HTML/CSS/JS)
+# ---------------------------------------------------------------------------
+
+frontend_dir = PROJECT_ROOT / "frontend"
+if frontend_dir.exists():
+    app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
+    logger.info("Frontend static files mounted from %s", frontend_dir)
+else:
+    logger.warning("Frontend directory not found at %s — UI will not be served by API.", frontend_dir)
 
 
 # ---------------------------------------------------------------------------

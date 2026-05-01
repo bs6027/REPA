@@ -118,6 +118,27 @@ def _stat(feature: str, key: str, fallback: float = 0.0) -> float:
     return float(_feature_defaults.get(feature, {}).get(key, fallback))
 
 
+# ---------------------------------------------------------------------------
+# FIX 1 + FIX 2: Safe timestamp coercion helper (used everywhere ts is needed)
+# ---------------------------------------------------------------------------
+
+def _safe_ts(raw) -> datetime:
+    """
+    Coerce any timestamp value to a timezone-aware datetime.
+    Handles: datetime objects, ISO 8601 strings (with/without Z), None.
+    """
+    if raw is None:
+        return datetime.now(timezone.utc)
+    if isinstance(raw, datetime):
+        return raw
+    if isinstance(raw, str):
+        try:
+            return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except Exception:
+            pass
+    return datetime.now(timezone.utc)
+
+
 def _build_feature_vector(post: PostIn) -> tuple[np.ndarray, Dict[str, float]]:
     if not _feature_names:
         raise RuntimeError("Component 3 feature names are not loaded.")
@@ -134,9 +155,13 @@ def _build_feature_vector(post: PostIn) -> tuple[np.ndarray, Dict[str, float]]:
     caption_len = float(len(text))
     hashtags = post.hashtags or []
     mentions = post.mentions or []
-    followers = float(max(post.followers_count, 1))
+
+    # FIX 2: safe followers — guards against None, 0, or float input
+    followers = float(max(int(post.followers_count or 1), 1))
     followers_log = float(math.log1p(followers))
-    ts = post.timestamp or datetime.utcnow()
+
+    # FIX 1: coerce timestamp from any input type (string ISO, datetime, None)
+    ts = _safe_ts(post.timestamp)
 
     opening_word = words[0].lower() if words else ""
     question_starters = {"why", "how", "what", "when", "who"}
@@ -342,7 +367,9 @@ def _predict_with_component3(post: PostIn) -> tuple[EngagementPrediction, SHAPEx
         raise RuntimeError("Component 3 model is not available")
 
     x, feature_values = _build_feature_vector(post)
-    followers = np.array([max(post.followers_count, 1)], dtype=np.float64)
+
+    # FIX 3: safe followers in Component 3 path
+    followers = np.array([max(int(post.followers_count or 1), 1)], dtype=np.float64)
     out = _component3_model.predict(x, followers=followers).iloc[0]
 
     likes = float(max(out.get("likes", 0.0), 0.0))
@@ -381,7 +408,7 @@ def _predict_with_component3(post: PostIn) -> tuple[EngagementPrediction, SHAPEx
         engagement_rate_log=engagement_rate_log,
         engagement_1h=float(math.log1p(max(rate_1h, 0.0))),
         engagement_6h=float(math.log1p(max(rate_6h, 0.0))),
-        engagement_48h=engagement_rate_log,
+        engagement_30d=engagement_rate_log,
         curve_shape=curve_shape,
         curve_adjustment_pct=float(round(curve_adj_pct, 2)),
         confidence=float(round(confidence, 3)),
@@ -406,12 +433,19 @@ def _predict_with_component3(post: PostIn) -> tuple[EngagementPrediction, SHAPEx
 def predict_post_runtime_or_stub(
     post: PostIn,
     rng: random.Random,
+    use_replay_rng: bool = False,
 ) -> tuple[EngagementPrediction, SHAPExplanation]:
     """Shared inference path used by both /predict and replay.
 
     Preference order:
       1) Real Component 3 model + curve + true SHAP (when runtime is loaded)
       2) Stub predictor + stub SHAP fallback
+
+    Args:
+        use_replay_rng: When True (replay engine), use the engine's stateful
+            rng directly so successive ticks produce varied scores.
+            When False (direct /predict), a content-hash seed makes the same
+            post text always produce the same score (needed for A/B fairness).
     """
     if _component3_model is not None and _feature_names:
         try:
@@ -419,11 +453,19 @@ def predict_post_runtime_or_stub(
         except Exception as exc:
             logger.warning("Falling back to stub prediction for brand=%s: %s", post.brand_name, exc)
 
-    # Use a deterministic seed for the stub predictor based on post content.
-    # This ensures Variant A doesn't always win due to global RNG state sequence.
-    # We exclude brand_name from the seed so the same text gets the same score in both slots.
-    content_hash = hashlib.md5(post.text_content.encode()).hexdigest()
-    local_seed = int(content_hash[:8], 16)
+    if use_replay_rng:
+        # Replay path — use the engine's stateful RNG so each tick is different
+        pred = _stub_predict(post, rng)
+        return pred, _stub_shap(pred, post, rng)
+
+    # FIX 5: safe timestamp coercion in stub seed path
+    ts = _safe_ts(post.timestamp)
+    ts_bucket = (ts.hour * 60 + ts.minute) // 30
+    full_hash = hashlib.md5(
+        f"{post.text_content[:80]}:{post.brand_name}:{post.followers_count}"
+        f":{round(post.hook_score or 0.5, 2)}:{post.has_image}:{ts_bucket}".encode()
+    ).hexdigest()
+    local_seed = int(full_hash[:8], 16)
     local_rng = random.Random(local_seed)
 
     pred = _stub_predict(post, local_rng)
@@ -510,6 +552,701 @@ async def list_brands():
 
 
 # ---------------------------------------------------------------------------
+# Scrape Post Metadata
+# ---------------------------------------------------------------------------
+
+import os as os
+import re
+import urllib.request
+import urllib.parse
+import json as _json
+
+from pydantic import BaseModel as _BaseModel
+
+
+class ScrapeRequest(_BaseModel):
+    url: str
+
+
+class ScrapeResponse(_BaseModel):
+    platform: str = ""
+    caption: str = ""
+    brand: str = ""
+    handle: str = ""
+    followers: int = 0
+    likes: int = 0
+    reposts: int = 0
+    comments: int = 0
+    has_media: bool = False
+    media_url: str = ""
+    profile_image: str = ""
+    error: str = ""
+
+
+# Runtime Gemini API key storage
+_gemini_api_key: Optional[str] = os.environ.get("GOOGLE_API_KEY", os.environ.get("GEMINI_API_KEY", ""))
+
+
+class GeminiKeyRequest(_BaseModel):
+    api_key: str
+
+
+@router.get("/config/gemini-key", tags=["config"])
+async def get_gemini_key_status():
+    """Check if Gemini API key is configured."""
+    return {"configured": bool(_gemini_api_key), "key_preview": _gemini_api_key[:8] + "…" if _gemini_api_key else ""}
+
+
+@router.post("/config/gemini-key", tags=["config"])
+async def set_gemini_key(req: GeminiKeyRequest):
+    """Set the Gemini API key at runtime."""
+    global _gemini_api_key
+    _gemini_api_key = req.api_key.strip()
+    return {"configured": bool(_gemini_api_key), "message": "Gemini API key updated"}
+
+
+class ImageScrapeRequest(_BaseModel):
+    image_base64: str  # base64-encoded image data (with or without data: prefix)
+
+
+# ---------------------------------------------------------------------------
+# Gemini call helper with retry + model fallback
+# ---------------------------------------------------------------------------
+_GEMINI_MODEL_CHAIN = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-flash-8b"]
+
+
+def _call_gemini(prompt: str, *, image=None, max_retries: int = 2):
+    """
+    Call Gemini with automatic retry on 429 errors and model fallback.
+    Tries each model in _GEMINI_MODEL_CHAIN before giving up.
+    """
+    import google.generativeai as genai
+    import time as _time
+
+    genai.configure(api_key=_gemini_api_key)
+
+    last_error = None
+    for model_name in _GEMINI_MODEL_CHAIN:
+        model = genai.GenerativeModel(model_name)
+        for attempt in range(max_retries + 1):
+            try:
+                content = [prompt, image] if image else prompt
+                response = model.generate_content(content)
+                logger.info(f"Gemini call succeeded with model={model_name} (attempt {attempt + 1})")
+                return response
+            except Exception as e:
+                last_error = e
+                err_str = str(e)
+                is_rate_limit = "429" in err_str or "quota" in err_str.lower() or "rate" in err_str.lower()
+                if is_rate_limit and attempt < max_retries:
+                    wait = 2 ** (attempt + 1)  # 2s, 4s
+                    logger.info(f"Rate limited on {model_name} (attempt {attempt + 1}), retrying in {wait}s...")
+                    _time.sleep(wait)
+                elif is_rate_limit:
+                    logger.warning(f"Model {model_name} quota exhausted, trying next model...")
+                    break  # move to next model
+                else:
+                    raise  # non-rate-limit error, raise immediately
+
+    raise last_error  # all models exhausted
+
+
+@router.post("/scrape/image", tags=["scrape"])
+async def scrape_image(req: ImageScrapeRequest):
+    """
+    Analyze a screenshot of a social media post using Gemini Vision.
+    Extracts caption, brand, followers, engagement counts from the image.
+    """
+    if not _gemini_api_key:
+        return ScrapeResponse(
+            error="Gemini API key not configured. Set GOOGLE_API_KEY env var or use POST /config/gemini-key"
+        )
+
+    try:
+        import base64
+        from PIL import Image
+        import io
+
+        # Strip data URL prefix if present
+        img_data = req.image_base64
+        if "," in img_data:
+            img_data = img_data.split(",", 1)[1]
+
+        # Decode and prepare image
+        image_bytes = base64.b64decode(img_data)
+        image = Image.open(io.BytesIO(image_bytes))
+
+        prompt = """Analyze this screenshot of a social media post. Extract the following information and return it as valid JSON only (no markdown, no code fences):
+{
+  "platform": "Twitter/X or Instagram or Facebook or LinkedIn or TikTok or YouTube or Unknown",
+  "caption": "the full post text/caption",
+  "brand": "the account/brand name (display name, not handle)",
+  "handle": "the @handle/username without @",
+  "followers": 0,
+  "likes": 0,
+  "reposts": 0,
+  "comments": 0,
+  "has_media": true,
+  "views": 0
+}
+
+Rules:
+- For followers, convert shorthand like "3.6M" to 3600000, "125K" to 125000
+- For engagement counts (likes, reposts, comments, views), do the same conversion
+- If a value is not visible, use 0
+- For caption, extract the full text of the post
+- For brand, use the display name shown on the post
+- Return ONLY valid JSON, no other text"""
+
+        response = _call_gemini(prompt, image=image)
+
+        # Parse the response
+        response_text = response.text.strip()
+        # Remove any markdown fences
+        if response_text.startswith("```"):
+            response_text = re.sub(r'^```\w*\n?', '', response_text)
+            response_text = re.sub(r'\n?```$', '', response_text)
+
+        data = _json.loads(response_text)
+
+        return ScrapeResponse(
+            platform=data.get("platform", ""),
+            caption=data.get("caption", ""),
+            brand=data.get("brand", ""),
+            handle=data.get("handle", ""),
+            followers=int(data.get("followers", 0)),
+            likes=int(data.get("likes", 0)),
+            reposts=int(data.get("reposts", 0)),
+            comments=int(data.get("comments", 0)),
+            has_media=data.get("has_media", True),
+        )
+
+    except _json.JSONDecodeError as e:
+        logger.warning(f"Gemini response parse error: {e}")
+        return ScrapeResponse(error=f"Could not parse Gemini response: {e}")
+    except Exception as e:
+        logger.warning(f"Image scrape failed: {e}")
+        return ScrapeResponse(error=f"Image analysis failed: {str(e)}")
+
+
+# ---------------------------------------------------------------------------
+# Suggest Improvements (Gemini-powered)
+# ---------------------------------------------------------------------------
+
+class SuggestRequest(_BaseModel):
+    caption: str = ""
+    brand: str = ""
+    followers: int = 0
+    has_image: bool = False
+    hashtags: list = []
+    mentions: list = []
+    engagement_rate: float = 0.0
+    likes: int = 0
+    reposts: int = 0
+    comments: int = 0
+    curve_shape: str = ""
+    confidence: float = 0.0
+    shap_features: list = []   # [{feature_name, contribution, direction, readable_label}, ...]
+
+
+@router.post("/suggest", tags=["suggest"])
+async def suggest_improvements(req: SuggestRequest):
+    """
+    Generate AI-powered suggestions to improve post engagement.
+    Uses Gemini to analyze the prediction context and SHAP drivers,
+    with a rule-based fallback if Gemini is unavailable.
+    """
+
+    # ── Build a context summary for Gemini ──
+    shap_summary = ""
+    for f in (req.shap_features or [])[:10]:
+        name = f.get("readable_label") or f.get("feature_name", "?")
+        direction = f.get("direction", "")
+        contrib = f.get("contribution", 0)
+        shap_summary += f"  - {name}: {'+' if direction == 'positive' else '-'}{abs(contrib):.4f} ({direction})\n"
+
+    context = f"""Post Analysis Context:
+- Caption ({len(req.caption)} chars): "{req.caption[:300]}"
+- Brand: {req.brand or 'Unknown'}
+- Followers: {req.followers:,}
+- Has image/media: {req.has_image}
+- Hashtags used: {len(req.hashtags)} → {', '.join(req.hashtags[:8]) if req.hashtags else 'none'}
+- Mentions used: {len(req.mentions)} → {', '.join(req.mentions[:5]) if req.mentions else 'none'}
+
+Predicted Engagement:
+- Engagement rate: {req.engagement_rate:.2f}%
+- Likes: {req.likes:,}  |  Reposts: {req.reposts:,}  |  Comments: {req.comments:,}
+- Curve shape: {req.curve_shape}
+- Confidence: {req.confidence * 100:.0f}%
+
+Top SHAP Drivers (what most affects the score):
+{shap_summary if shap_summary else '  (no SHAP data available)'}
+"""
+
+    # ── Try Gemini-powered suggestions ──
+    if _gemini_api_key:
+        try:
+            prompt = f"""You are an expert social media strategist. Based on the following prediction analysis, suggest exactly 5 actionable improvements to boost engagement.
+
+{context}
+
+Return ONLY valid JSON (no markdown, no fences) in this exact format:
+{{
+  "suggestions": [
+    {{
+      "title": "Short actionable title (max 8 words)",
+      "description": "One concise sentence explaining what to do and why",
+      "impact": "high" or "medium" or "low",
+      "category": "content" or "timing" or "hashtags" or "media" or "audience" or "format"
+    }}
+  ]
+}}
+
+Rules:
+- Focus on factors that the SHAP analysis shows are hurting engagement (negative direction)
+- Suggest concrete, specific actions (not generic advice)
+- Consider the brand identity and audience when suggesting
+- Order by expected impact (highest first)
+- If the post already scores well on a factor, suggest amplifying strengths instead
+- Make suggestions practical and immediately actionable"""
+
+            response = _call_gemini(prompt)
+            text = response.text.strip()
+            if text.startswith("```"):
+                text = re.sub(r'^```\w*\n?', '', text)
+                text = re.sub(r'\n?```$', '', text)
+
+            data = _json.loads(text)
+            return {"suggestions": data.get("suggestions", []), "source": "gemini"}
+
+        except Exception as e:
+            logger.warning(f"Gemini suggest failed, falling back to rules: {e}")
+
+    # ── Dynamic SHAP-driven fallback ──
+    suggestions = []
+    caption_len = len(req.caption)
+    hashtag_count = len(req.hashtags)
+    mention_count = len(req.mentions)
+    brand = req.brand or "your brand"
+
+    # Build a map of SHAP feature → contribution for smart suggestions
+    shap_map = {}
+    negative_drivers = []
+    positive_drivers = []
+    for sf in (req.shap_features or []):
+        name = (sf.get("feature_name") or "").lower()
+        label = sf.get("readable_label") or sf.get("feature_name") or ""
+        contrib = sf.get("contribution", 0)
+        direction = sf.get("direction", "")
+        shap_map[name] = {"contribution": contrib, "direction": direction, "label": label}
+        if direction == "negative" or contrib < 0:
+            negative_drivers.append({"name": name, "label": label, "contrib": abs(contrib)})
+        else:
+            positive_drivers.append({"name": name, "label": label, "contrib": abs(contrib)})
+
+    # Sort by absolute contribution
+    negative_drivers.sort(key=lambda x: x["contrib"], reverse=True)
+    positive_drivers.sort(key=lambda x: x["contrib"], reverse=True)
+
+    # ── SHAP-specific suggestions based on what's hurting the score ──
+    for drv in negative_drivers[:5]:
+        n = drv["name"]
+        label = drv["label"]
+        impact_val = "high" if drv["contrib"] > 0.01 else "medium" if drv["contrib"] > 0.005 else "low"
+
+        # Timing-related features
+        if any(k in n for k in ["hour", "day_of_week", "time", "posted_at"]):
+            suggestions.append({
+                "title": f"Optimize posting time for {brand}",
+                "description": f"'{label}' is hurting your score (−{drv['contrib']:.4f}). Analyze {brand}'s audience activity — try posting between 9–11 AM or 7–9 PM in their timezone for peak visibility.",
+                "impact": impact_val,
+                "category": "timing"
+            })
+        # Likes/engagement count features
+        elif any(k in n for k in ["likes", "like_count"]):
+            suggestions.append({
+                "title": "Boost early like velocity",
+                "description": f"'{label}' is a negative driver (−{drv['contrib']:.4f}). Encourage immediate likes by adding a compelling hook in the first line and asking followers to double-tap if they agree.",
+                "impact": impact_val,
+                "category": "content"
+            })
+        # Comments features
+        elif any(k in n for k in ["comment", "reply"]):
+            suggestions.append({
+                "title": "Drive conversation with questions",
+                "description": f"'{label}' is dragging engagement (−{drv['contrib']:.4f}). Add an open-ended question like 'Which one would you pick?' or 'What's your take?' to spark comment threads.",
+                "impact": impact_val,
+                "category": "content"
+            })
+        # Shares/reposts features
+        elif any(k in n for k in ["share", "repost", "retweet"]):
+            suggestions.append({
+                "title": "Create share-worthy content",
+                "description": f"'{label}' is underperforming (−{drv['contrib']:.4f}). Make the post inherently shareable — use bold statements, relatable memes, or exclusive drops that followers want to repost.",
+                "impact": impact_val,
+                "category": "content"
+            })
+        # Impression/reach features
+        elif any(k in n for k in ["impression", "reach", "view"]):
+            suggestions.append({
+                "title": f"Expand {brand}'s organic reach",
+                "description": f"'{label}' is limiting reach (−{drv['contrib']:.4f}). Broaden discoverability by using 3–5 trending hashtags, tagging relevant accounts, and posting during peak hours.",
+                "impact": impact_val,
+                "category": "audience"
+            })
+        # Hashtag features
+        elif any(k in n for k in ["hashtag", "tag_count"]):
+            if hashtag_count == 0:
+                suggestions.append({
+                    "title": f"Add strategic hashtags for {brand}",
+                    "description": f"'{label}' is a negative driver (−{drv['contrib']:.4f}) and you have 0 hashtags. Add 3–5 targeted hashtags mixing niche ({brand}-specific) and trending tags.",
+                    "impact": impact_val,
+                    "category": "hashtags"
+                })
+            else:
+                suggestions.append({
+                    "title": "Refine your hashtag strategy",
+                    "description": f"'{label}' is hurting the score (−{drv['contrib']:.4f}) despite having {hashtag_count} hashtags. Replace low-performing tags with trending, niche-specific alternatives.",
+                    "impact": impact_val,
+                    "category": "hashtags"
+                })
+        # Collab/mention features
+        elif any(k in n for k in ["collab", "mention", "tagged"]):
+            suggestions.append({
+                "title": "Strengthen collaboration signals",
+                "description": f"'{label}' is underperforming (−{drv['contrib']:.4f}). Tag complementary brands or influencers in {brand}'s niche to unlock cross-promotion and algorithmic boosts.",
+                "impact": impact_val,
+                "category": "audience"
+            })
+        # Caption/text length features
+        elif any(k in n for k in ["caption", "text_len", "char_count", "word"]):
+            if caption_len < 50:
+                suggestions.append({
+                    "title": "Expand your caption with storytelling",
+                    "description": f"'{label}' is negative (−{drv['contrib']:.4f}). Your {caption_len}-char caption is too short. Add context, a mini-story, or a CTA to give followers a reason to engage.",
+                    "impact": impact_val,
+                    "category": "content"
+                })
+            else:
+                suggestions.append({
+                    "title": "Restructure caption for impact",
+                    "description": f"'{label}' is hurting your score (−{drv['contrib']:.4f}). Lead with a hook in the first 125 chars, use line breaks, and end with a clear call-to-action.",
+                    "impact": impact_val,
+                    "category": "content"
+                })
+        # Media/image features
+        elif any(k in n for k in ["image", "media", "photo", "video", "visual"]):
+            suggestions.append({
+                "title": "Upgrade your visual content",
+                "description": f"'{label}' is a negative factor (−{drv['contrib']:.4f}). Use high-resolution branded visuals, carousel posts (1.4x more reach), or short-form video to capture attention.",
+                "impact": impact_val,
+                "category": "media"
+            })
+        # Follower features
+        elif any(k in n for k in ["follower", "audience_size"]):
+            suggestions.append({
+                "title": f"Leverage {brand}'s audience size",
+                "description": f"'{label}' contribution is (−{drv['contrib']:.4f}). Run engagement-first campaigns — polls, giveaways, or 'tag a friend' CTAs to activate your {req.followers:,} followers.",
+                "impact": impact_val,
+                "category": "audience"
+            })
+        # Generic fallback for unrecognized SHAP features
+        else:
+            suggestions.append({
+                "title": f"Address '{label}' performance gap",
+                "description": f"This feature is reducing your predicted engagement by {drv['contrib']:.4f}. Review how {brand}'s top-performing posts handle this factor and align your strategy.",
+                "impact": impact_val,
+                "category": "content"
+            })
+
+    # ── Add context-aware suggestions if we still need more ──
+    # Deduplicate by title
+    seen_titles = {s["title"] for s in suggestions}
+
+    if caption_len < 30 and not any("caption" in s.get("title", "").lower() for s in suggestions):
+        suggestions.append({
+            "title": f"Your {caption_len}-char caption needs depth",
+            "description": f"Short captions underperform for {brand}. Add a narrative, behind-the-scenes insight, or a question to give followers a reason to stop scrolling.",
+            "impact": "high",
+            "category": "content"
+        })
+
+    if hashtag_count == 0 and not any("hashtag" in s.get("title", "").lower() for s in suggestions):
+        suggestions.append({
+            "title": f"Zero hashtags detected for {brand}",
+            "description": f"You're missing free reach. Add 3–5 hashtags mixing branded (#{brand.replace(' ', '')}) and trending tags relevant to this post.",
+            "impact": "high",
+            "category": "hashtags"
+        })
+
+    if mention_count == 0 and not any("collab" in s.get("title", "").lower() or "tag" in s.get("title", "").lower() for s in suggestions):
+        suggestions.append({
+            "title": f"Tag collaborators to amplify {brand}",
+            "description": "Zero mentions detected. Tagging relevant brands, creators, or team members increases visibility through cross-promotion notifications.",
+            "impact": "medium",
+            "category": "audience"
+        })
+
+    if "?" not in req.caption and not any("question" in s.get("title", "").lower() for s in suggestions):
+        suggestions.append({
+            "title": "Add a question to spark comments",
+            "description": f"No questions found in your caption. Posts with questions generate 2x more comments. Try: 'Which style is your favorite?' or 'Would you rock this?'",
+            "impact": "medium",
+            "category": "content"
+        })
+
+    # Amplify strengths if we have positive drivers
+    if len(suggestions) < 5 and positive_drivers:
+        top_pos = positive_drivers[0]
+        suggestions.append({
+            "title": f"Double down on '{top_pos['label']}'",
+            "description": f"This is your strongest engagement driver (+{top_pos['contrib']:.4f}). Create more content that emphasizes this factor to maximize {brand}'s reach.",
+            "impact": "high",
+            "category": "content"
+        })
+
+    # Final engagement rate-aware suggestion
+    if len(suggestions) < 5 and req.engagement_rate < 1.0:
+        suggestions.append({
+            "title": f"Boost {brand}'s {req.engagement_rate:.2f}% ER",
+            "description": f"Your predicted engagement rate is below 1%. Combine visual media + a hook + 3 hashtags + a CTA to create a high-performing formula.",
+            "impact": "high",
+            "category": "format"
+        })
+
+    return {"suggestions": suggestions[:5], "source": "rules"}
+
+
+
+@router.post("/scrape/post", tags=["scrape"])
+async def scrape_post(req: ScrapeRequest):
+    """
+    Fetch metadata from a social media post URL.
+    Currently supports Twitter/X. Returns caption, brand, followers, etc.
+    """
+    url = req.url.strip()
+    if not url:
+        return ScrapeResponse(error="No URL provided")
+
+    platform = _detect_platform(url)
+
+    try:
+        if platform in ("Twitter/X",):
+            return _scrape_twitter(url, platform)
+        else:
+            # For unsupported platforms, return platform detection only
+            return ScrapeResponse(
+                platform=platform,
+                has_media=True,
+                error=f"Auto-scrape not yet supported for {platform}. Please fill fields manually."
+            )
+    except Exception as e:
+        logger.warning(f"Scrape failed for {url}: {e}")
+        return ScrapeResponse(platform=platform, error=str(e))
+
+
+def _detect_platform(url: str) -> str:
+    u = url.lower()
+    if "twitter.com" in u or "x.com" in u:
+        return "Twitter/X"
+    if "instagram.com" in u:
+        return "Instagram"
+    if "linkedin.com" in u:
+        return "LinkedIn"
+    if "facebook.com" in u or "fb.com" in u:
+        return "Facebook"
+    if "tiktok.com" in u:
+        return "TikTok"
+    if "youtube.com" in u or "youtu.be" in u:
+        return "YouTube"
+    return "Web"
+
+
+def _scrape_twitter(url: str, platform: str) -> ScrapeResponse:
+    """
+    Multi-strategy Twitter/X scraper.
+    1. Try Twitter syndication API (most data)
+    2. Try oEmbed API (reliable for text)
+    3. Fall back to HTML meta tags
+    """
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                       "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+
+    # Normalize URL — ensure we have the tweet ID
+    tweet_id_match = re.search(r'/status/(\d+)', url)
+    if not tweet_id_match:
+        return ScrapeResponse(platform=platform, error="Could not extract tweet ID from URL")
+    tweet_id = tweet_id_match.group(1)
+
+    # Extract handle from URL
+    handle_match = re.search(r'(?:twitter\.com|x\.com)/([^/]+)/status', url)
+    handle = handle_match.group(1) if handle_match else ""
+
+    caption = ""
+    brand_name = ""
+    followers = 0
+    likes = 0
+    reposts = 0
+    comments = 0
+    has_media = False
+    media_url = ""
+    profile_img = ""
+
+    # ── Strategy 1: Twitter syndication API ──
+    try:
+        syn_url = f"https://syndication.twitter.com/tweet-result?id={tweet_id}&token=0"
+        syn_req = urllib.request.Request(syn_url, headers={
+            **headers,
+            "Referer": "https://platform.twitter.com/",
+            "Origin": "https://platform.twitter.com",
+        })
+        with urllib.request.urlopen(syn_req, timeout=10) as resp:
+            syn_data = _json.loads(resp.read().decode("utf-8", errors="ignore"))
+
+        # Extract tweet text
+        caption = syn_data.get("text", "")
+        # Clean t.co links
+        caption = re.sub(r'https?://t\.co/\S+', '', caption).strip()
+
+        # Author info
+        user_data = syn_data.get("user", {})
+        brand_name = user_data.get("name", "")
+        handle = user_data.get("screen_name", handle)
+        followers = user_data.get("followers_count", 0)
+        profile_img = user_data.get("profile_image_url_https", "")
+
+        # Engagement
+        likes = syn_data.get("favorite_count", 0)
+        reposts = syn_data.get("retweet_count", 0) or syn_data.get("conversation_count", 0)
+
+        # Media
+        media_list = syn_data.get("mediaDetails", [])
+        if not media_list:
+            media_list = syn_data.get("entities", {}).get("media", [])
+        has_media = bool(media_list)
+        if media_list:
+            media_url = media_list[0].get("media_url_https", "")
+
+        # Expand display URLs
+        urls_in = syn_data.get("entities", {}).get("urls", [])
+        for u in urls_in:
+            display = u.get("display_url", "")
+            if display and display not in caption:
+                caption += f" {display}"
+
+        logger.info(f"Syndication API success for tweet {tweet_id}")
+        return ScrapeResponse(
+            platform=platform, caption=caption, brand=brand_name,
+            handle=handle, followers=followers, likes=likes,
+            reposts=reposts, comments=comments, has_media=has_media,
+            media_url=media_url, profile_image=profile_img,
+        )
+    except Exception as e:
+        logger.info(f"Syndication API failed: {e}, trying oEmbed…")
+
+    # ── Strategy 2: oEmbed API (text + author, no engagement counts) ──
+    try:
+        canonical = f"https://twitter.com/{handle}/status/{tweet_id}" if handle else url
+        oembed_url = f"https://publish.twitter.com/oembed?url={urllib.parse.quote(canonical, safe='')}&omit_script=true"
+        oembed_req = urllib.request.Request(oembed_url, headers=headers)
+        with urllib.request.urlopen(oembed_req, timeout=10) as resp:
+            oembed = _json.loads(resp.read().decode("utf-8", errors="ignore"))
+
+        # Extract clean text from HTML
+        html_content = oembed.get("html", "")
+        # Remove HTML tags to get plain text
+        text = re.sub(r'<[^>]+>', ' ', html_content)
+        text = re.sub(r'\s+', ' ', text).strip()
+        # The oEmbed HTML has format: "<blockquote>...<p>TWEET TEXT</p>...</blockquote>"
+        p_match = re.search(r'<p[^>]*>(.*?)</p>', html_content, re.DOTALL)
+        if p_match:
+            caption = re.sub(r'<[^>]+>', '', p_match.group(1)).strip()
+        else:
+            caption = text
+
+        # Remove "— author (@handle)" suffix from oembed text
+        caption = re.sub(r'\s*—\s*.*$', '', caption).strip()
+
+        brand_name = oembed.get("author_name", "")
+        handle = oembed.get("author_url", "").rstrip("/").split("/")[-1] or handle
+
+        logger.info(f"oEmbed API success for tweet {tweet_id}")
+    except Exception as e:
+        logger.info(f"oEmbed API failed: {e}, trying HTML meta tags…")
+
+    # ── Strategy 3: HTML meta tags ──
+    if not caption:
+        try:
+            page_req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(page_req, timeout=10) as resp:
+                html = resp.read().decode("utf-8", errors="ignore")
+
+            # og:description usually has the tweet text
+            desc_match = re.search(r'<meta\s+(?:property|name)="(?:og:description|description)"\s+content="([^"]*)"', html)
+            if desc_match:
+                caption = desc_match.group(1).strip()
+                caption = caption.replace("&amp;", "&").replace("&quot;", '"').replace("&#39;", "'")
+
+            # og:title has author name
+            title_match = re.search(r'<meta\s+(?:property|name)="(?:og:title)"\s+content="([^"]*)"', html)
+            if title_match and not brand_name:
+                t = title_match.group(1)
+                # Format: "Author on X: ..." or "Author on Twitter: ..."
+                name_match = re.match(r'^(.*?)\s+on\s+(?:X|Twitter)', t)
+                if name_match:
+                    brand_name = name_match.group(1).strip()
+
+            # og:image
+            img_match = re.search(r'<meta\s+(?:property|name)="og:image"\s+content="([^"]*)"', html)
+            if img_match:
+                has_media = True
+                media_url = img_match.group(1)
+
+            # Try __INITIAL_STATE__ for engagement counts
+            state_match = re.search(r'window\.__INITIAL_STATE__\s*=\s*(\{.+?\});\s*</script>', html, re.DOTALL)
+            if state_match:
+                try:
+                    state = _json.loads(state_match.group(1))
+                    tweets = state.get("entities", {}).get("tweets", {}).get("entities", {})
+                    users = state.get("entities", {}).get("users", {}).get("entities", {})
+                    if tweets:
+                        tw = list(tweets.values())[0]
+                        likes = tw.get("favorite_count", likes)
+                        reposts = tw.get("retweet_count", reposts)
+                        comments = tw.get("reply_count", comments)
+                        uid = str(tw.get("user", ""))
+                        if uid in users:
+                            u = users[uid]
+                            followers = u.get("followers_count", 0) or u.get("normal_followers_count", 0)
+                            if not brand_name:
+                                brand_name = u.get("name", "")
+                            if not handle:
+                                handle = u.get("screen_name", "")
+                            if not profile_img:
+                                profile_img = u.get("profile_image_url_https", "")
+                except Exception:
+                    pass
+
+            logger.info(f"HTML meta tag parse for tweet {tweet_id}")
+        except Exception as e:
+            logger.warning(f"HTML meta tag scrape failed: {e}")
+
+    if not caption and not brand_name:
+        return ScrapeResponse(platform=platform, has_media=True,
+                              error="Could not extract post data — X may be blocking. Fill fields manually.")
+
+    return ScrapeResponse(
+        platform=platform, caption=caption, brand=brand_name,
+        handle=handle, followers=followers, likes=likes,
+        reposts=reposts, comments=comments, has_media=has_media or True,
+        media_url=media_url, profile_image=profile_img,
+    )
+
+
+# ---------------------------------------------------------------------------
 # Predict
 # ---------------------------------------------------------------------------
 
@@ -530,16 +1267,31 @@ async def predict(post: PostIn):
 
     Replaces Component 3 model output once model/multi_target_model.py is integrated.
     """
-    t0 = time.perf_counter()
-    post_out, pred, shap = await _run_prediction(post)
-    ms = round((time.perf_counter() - t0) * 1000, 1)
-
-    return {
-        "post":       post_out.model_dump(),
-        "prediction": pred.model_dump(),
-        "shap":       shap.model_dump(),
-        "inference_ms": ms,
-    }
+    # FIX 4: log incoming request details and wrap in try/except for readable 500s
+    logger.info(
+        "predict called: brand=%s followers=%s ts=%s ts_type=%s model_loaded=%s",
+        post.brand_name,
+        post.followers_count,
+        post.timestamp,
+        type(post.timestamp).__name__,
+        _component3_model is not None,
+    )
+    try:
+        t0 = time.perf_counter()
+        post_out, pred, shap = await _run_prediction(post)
+        ms = round((time.perf_counter() - t0) * 1000, 1)
+        return {
+            "post":         post_out.model_dump(),
+            "prediction":   pred.model_dump(),
+            "shap":         shap.model_dump(),
+            "inference_ms": ms,
+        }
+    except Exception as exc:
+        logger.exception("predict endpoint crashed for brand=%s: %s", post.brand_name, exc)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Prediction failed: {str(exc)}",
+        )
 
 
 @router.post(
@@ -695,6 +1447,62 @@ async def get_predictions(
         page_size=page_size,
         pages=max(1, ceil(total / page_size)),
     )
+
+
+@router.get("/predictions/latest", tags=["prediction"])
+async def get_latest_prediction():
+    """
+    Return the single most-recent prediction from the DB, including SHAP.
+
+    Used by the Deep-Dive dashboard polling loop so live results update
+    automatically whenever *any* prediction is generated (replay, recalibrate,
+    Command Center, etc.) — even without WebSocket data flowing.
+
+    Response: { post_id, brand_name, predicted_at, prediction, shap }
+    """
+    import json as _json
+    rows, total = await _db.get_predictions(limit=1, offset=0)
+    if not rows or total == 0:
+        raise HTTPException(status_code=404, detail="No predictions in DB yet.")
+
+    row = rows[0]
+
+    # Reconstruct EngagementPrediction from the DB dict
+    from schemas import CurveShape as _CS
+    pred_dict = {
+        "brand_name":           row.get("brand_name", ""),
+        "likes_log":            row.get("likes_log", 0.0),
+        "reposts_log":          row.get("reposts_log", 0.0),
+        "comments_log":         row.get("comments_log", 0.0),
+        "engagement_rate_log":  row.get("engagement_rate_log", 0.0),
+        "engagement_1h":        row.get("engagement_1h", 0.0),
+        "engagement_6h":        row.get("engagement_6h", 0.0),
+        "engagement_30d":       row.get("engagement_30d", 0.0),
+        "curve_shape":          row.get("curve_shape", "UNKNOWN"),
+        "curve_adjustment_pct": row.get("curve_adjustment_pct", 0.0),
+        "confidence":           row.get("confidence", 0.5),
+        "confidence_low":       row.get("confidence_low", 0.0),
+        "confidence_high":      row.get("confidence_high", 0.0),
+        "post_id":              row.get("post_id"),
+        "predicted_at":         row.get("predicted_at"),
+    }
+
+    # Decode SHAP from the embedded JSON blob
+    shap_dict = None
+    raw_shap = row.get("shap_json")
+    if raw_shap:
+        try:
+            shap_dict = _json.loads(raw_shap) if isinstance(raw_shap, str) else raw_shap
+        except Exception:
+            shap_dict = None
+
+    return {
+        "post_id":      row.get("post_id"),
+        "brand_name":   row.get("brand_name", ""),
+        "predicted_at": row.get("predicted_at"),
+        "prediction":   pred_dict,
+        "shap":         shap_dict,
+    }
 
 
 @router.get("/predictions/{post_id}", tags=["prediction"])
@@ -1000,6 +1808,205 @@ async def replay_csv(
     if not started:
         raise HTTPException(status_code=409, detail="Replay already running. POST /replay/stop first.")
     return replay_engine.get_state()
+
+
+# ---------------------------------------------------------------------------
+# Dataset Topology — real correlations & stats from CSV
+# ---------------------------------------------------------------------------
+
+
+@router.get("/dataset/topology", tags=["dataset"])
+async def dataset_topology(
+    corr_threshold: float = Query(default=0.15, ge=0.0, le=1.0),
+    sample_rows: int = Query(default=50, ge=5, le=200),
+):
+    """
+    Compute real feature correlations, distributions, and sample rows
+    from cleaned_social_media_dataset1.csv for the Topology dashboard.
+
+    Returns:
+      - columns: list of column metadata (name, dtype, group)
+      - correlations: pairwise correlations above threshold
+      - stats: per-column {mean, std, min, max, median, q25, q75, nulls}
+      - distributions: per-numeric-column histogram (10 bins)
+      - sample: N random rows for the row explorer
+      - brands: brand breakdown {name, count, avg_engagement}
+    """
+    import os as _os
+
+    try:
+        import pandas as pd
+        import numpy as np
+    except ImportError:
+        raise HTTPException(status_code=503, detail="pandas/numpy not installed.")
+
+    csv_candidates = [
+        _os.path.join("data", "raw", "cleaned_social_media_dataset1.csv"),
+        _os.path.join("..", "data", "raw", "cleaned_social_media_dataset1.csv"),
+    ]
+    csv_path = next((p for p in csv_candidates if _os.path.exists(p)), None)
+    if csv_path is None:
+        raise HTTPException(status_code=404, detail="Dataset CSV not found.")
+
+    try:
+        df = pd.read_csv(csv_path, encoding="utf-8", low_memory=False)
+
+        # Column grouping
+        GROUP_MAP = {
+            "web_scraper_order": "target", "web_scraper_start_url": "target",
+            "date": "temporal", "year": "temporal", "month": "temporal",
+            "caption": "content", "caption_len": "content", "caption_words": "content",
+            "has_image": "content", "mentions": "content",
+            "views": "engagement", "repost": "engagement", "likes": "engagement",
+            "comments": "engagement", "engagement": "engagement",
+            "engagement_rate": "engagement",
+            "repost_account_name": "account", "brand": "account",
+            "joined_date": "account", "followers": "account", "following": "account",
+            "likes_missing": "quality", "comments_missing": "quality",
+            "repost_missing": "quality", "engagement_completeness": "quality",
+            "low_quality_post": "quality", "engagement_completeness_check": "quality",
+            "engagement_check": "quality", "low_quality_check": "quality",
+        }
+
+        DTYPE_MAP = {}
+        for col in df.columns:
+            if df[col].dtype in ("int64", "int32", "float64", "float32"):
+                DTYPE_MAP[col] = "numeric"
+            elif df[col].dtype == "bool":
+                DTYPE_MAP[col] = "boolean"
+            else:
+                DTYPE_MAP[col] = "string"
+
+        # Numeric columns for correlation
+        numeric_cols = [c for c in df.columns if DTYPE_MAP.get(c) == "numeric"]
+
+        # Compute correlations
+        corr_matrix = df[numeric_cols].corr()
+        correlations = []
+        for i, c1 in enumerate(numeric_cols):
+            for j, c2 in enumerate(numeric_cols):
+                if j <= i:
+                    continue
+                val = float(corr_matrix.loc[c1, c2])
+                if np.isnan(val):
+                    continue
+                if abs(val) >= corr_threshold:
+                    correlations.append({
+                        "source": c1,
+                        "target": c2,
+                        "correlation": round(val, 4),
+                        "abs_correlation": round(abs(val), 4),
+                        "direction": "positive" if val > 0 else "negative",
+                    })
+
+        correlations.sort(key=lambda x: x["abs_correlation"], reverse=True)
+
+        # Per-column stats
+        stats = {}
+        for col in df.columns:
+            col_stats = {"name": col, "group": GROUP_MAP.get(col, "other"),
+                         "dtype": DTYPE_MAP.get(col, "string"),
+                         "null_count": int(df[col].isnull().sum()),
+                         "null_pct": round(float(df[col].isnull().mean()) * 100, 1),
+                         "unique": int(df[col].nunique())}
+            if DTYPE_MAP.get(col) == "numeric":
+                desc = df[col].describe()
+                col_stats.update({
+                    "mean": round(float(desc.get("mean", 0)), 4),
+                    "std": round(float(desc.get("std", 0)), 4),
+                    "min": round(float(desc.get("min", 0)), 4),
+                    "max": round(float(desc.get("max", 0)), 4),
+                    "median": round(float(desc.get("50%", 0)), 4),
+                    "q25": round(float(desc.get("25%", 0)), 4),
+                    "q75": round(float(desc.get("75%", 0)), 4),
+                })
+            stats[col] = col_stats
+
+        # Distributions (histograms for numeric columns)
+        distributions = {}
+        for col in numeric_cols:
+            try:
+                vals = df[col].dropna().values
+                if len(vals) == 0:
+                    continue
+                counts, bin_edges = np.histogram(vals, bins=10)
+                distributions[col] = {
+                    "counts": [int(c) for c in counts],
+                    "bin_edges": [round(float(e), 4) for e in bin_edges],
+                }
+            except Exception:
+                pass
+
+        # Full correlation matrix for heatmap
+        heatmap = {}
+        for c1 in numeric_cols:
+            row_data = {}
+            for c2 in numeric_cols:
+                val = float(corr_matrix.loc[c1, c2])
+                if np.isnan(val):
+                    val = 0.0
+                row_data[c2] = round(val, 3)
+            heatmap[c1] = row_data
+
+        # Sample rows
+        sample_df = df.sample(n=min(sample_rows, len(df)), random_state=42)
+        sample_data = []
+        for _, row in sample_df.iterrows():
+            row_dict = {}
+            for col in df.columns:
+                v = row[col]
+                if pd.isna(v):
+                    row_dict[col] = None
+                elif isinstance(v, (np.integer,)):
+                    row_dict[col] = int(v)
+                elif isinstance(v, (np.floating,)):
+                    row_dict[col] = round(float(v), 6)
+                else:
+                    row_dict[col] = str(v)[:200]
+            sample_data.append(row_dict)
+
+        # Brand breakdown
+        brand_groups = df.groupby("brand").agg(
+            count=("brand", "size"),
+            avg_engagement=("engagement", "mean"),
+            avg_engagement_rate=("engagement_rate", "mean"),
+            total_likes=("likes", "sum"),
+            total_views=("views", "sum"),
+            avg_followers=("followers", "mean"),
+        ).reset_index()
+        brands = []
+        for _, br in brand_groups.iterrows():
+            brands.append({
+                "name": str(br["brand"]),
+                "count": int(br["count"]),
+                "avg_engagement": round(float(br["avg_engagement"]), 2),
+                "avg_engagement_rate": float(br["avg_engagement_rate"]),
+                "total_likes": int(br["total_likes"]),
+                "total_views": int(br["total_views"]),
+                "avg_followers": int(br["avg_followers"]),
+            })
+
+        columns = [
+            {"name": col, "group": GROUP_MAP.get(col, "other"),
+             "dtype": DTYPE_MAP.get(col, "string")}
+            for col in df.columns
+        ]
+
+        return {
+            "total_rows": len(df),
+            "total_columns": len(df.columns),
+            "columns": columns,
+            "correlations": correlations,
+            "stats": stats,
+            "distributions": distributions,
+            "heatmap": {"columns": numeric_cols, "matrix": heatmap},
+            "sample": sample_data,
+            "brands": brands,
+        }
+
+    except Exception as exc:
+        logger.error("dataset/topology failed: %s", exc)
+        raise HTTPException(status_code=500, detail=f"Topology computation failed: {exc}")
 
 
 # ---------------------------------------------------------------------------

@@ -125,9 +125,8 @@
 <a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="What-If_Lab.html">What-If Lab</a>
 <a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="signal_intel.html">Signal Intel</a>
 <a class="font-inter tracking-tight uppercase text-[11px] font-bold text-[#00D1FF] border-b-2 border-[#00D1FF] pb-1 whitespace-nowrap" href="deep-dive.html">Deep-Dive</a>
-<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="instant_scoring.html">Instant Scoring</a>
 <a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="mobile_gateway.html">Gateway</a>
-<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="A-B_compare.html">A/B Arena</a>
+<a class="font-inter tracking-tight uppercase text-[11px] font-bold text-slate-500 font-medium hover:text-[#00D1FF] transition-colors duration-200 whitespace-nowrap" href="topology.html">Topology</a>
 </nav>
 <!-- Icons: pinned right -->
 <div class="ml-auto flex items-center gap-4">
@@ -159,17 +158,13 @@
 <span class="material-symbols-outlined">query_stats</span>
 <span class="font-mono text-[10px] uppercase tracking-widest whitespace-nowrap">Deep-Dive</span>
 </a>
-<a class="flex items-center px-6 py-4 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all" href="instant_scoring.html">
-<span class="material-symbols-outlined">biotech</span>
-<span class="font-mono text-[10px] uppercase tracking-widest whitespace-nowrap">Instant Scoring</span>
-</a>
 <a class="flex items-center px-6 py-4 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all" href="mobile_gateway.html">
 <span class="material-symbols-outlined">qr_code_scanner</span>
 <span class="font-mono text-[10px] uppercase tracking-widest whitespace-nowrap">Gateway</span>
 </a>
-<a class="flex items-center px-6 py-4 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all" href="A-B_compare.html">
-<span class="material-symbols-outlined">swords</span>
-<span class="font-mono text-[10px] uppercase tracking-widest whitespace-nowrap">A/B Arena</span>
+<a class="flex items-center px-6 py-4 gap-4 text-slate-400 opacity-60 hover:bg-[#00D1FF]/5 hover:text-[#00D1FF] hover:opacity-100 transition-all" href="topology.html">
+<span class="material-symbols-outlined">share</span>
+<span class="font-mono text-[10px] uppercase tracking-widest whitespace-nowrap">Topology</span>
 </a>
 </nav>
 <div class="px-6 py-4">
@@ -182,13 +177,18 @@
 <main class="ml-20 pt-20 pb-12 px-8 min-h-screen">
 <div class="max-w-7xl mx-auto space-y-6">
 <!-- Page Header -->
-<div class="flex justify-between items-end">
+<div class="flex justify-between items-end mb-6">
 <div>
+<div class="flex items-center gap-3">
 <h1 class="font-display-lg text-display-lg text-primary">Explainability Deep-Dive</h1>
-<p class="font-mono text-xs text-outline text-sm mt-1">INSTANCE_ID: <span class="text-primary-container">#TX-9921-ALPHA</span> // MODEL_CONFIDENCE: <span class="text-secondary-fixed" data-repa="deep-confidence">94.2%</span></p>
+<span id="live-badge" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-fixed/10 border border-secondary-fixed/40 font-mono text-[10px] text-secondary-fixed">
+  <span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed animate-pulse"></span>LIVE
+</span>
+</div>
+<p class="font-mono text-xs text-outline text-sm mt-1">INSTANCE_ID: <span class="text-primary-container" id="header-instance-id">#TX-9921-ALPHA</span> // MODEL_CONFIDENCE: <span class="text-secondary-fixed" data-repa="deep-confidence" id="header-confidence">94.2%</span></p>
+</div>
 <div class="flex gap-2">
-<button class="px-4 py-2 border border-primary-container/30 text-primary-container font-label-caps text-label-caps hover:bg-primary-container/10 transition-all">EXPORT_JSON</button>
-<button class="px-4 py-2 bg-primary-container text-on-primary-container font-label-caps text-label-caps hover:brightness-110 transition-all">RECALIBRATE_SYSTEM</button>
+<button id="btn-recalibrate" onclick="recalibrateSystem()" class="px-4 py-2 bg-primary-container text-on-primary-container font-label-caps text-label-caps hover:brightness-110 active:scale-95 transition-all cursor-pointer">RECALIBRATE_SYSTEM</button>
 </div>
 </div>
 <!-- Top Grid: SHAP Waterfall & Radar -->
@@ -365,14 +365,593 @@
 <!-- Footer Status Bar -->
 <footer class="fixed bottom-0 left-0 w-full z-50 flex justify-between items-center px-8 h-8 bg-[#0A0A0B] border-t border-[#00D1FF]/30 font-mono text-[10px] font-medium text-[#00D1FF]">
 <div class="flex items-center gap-6">
-<span class="font-bold">REPA_AGENT_OS // SYSTEM_READY</span>
-<span class="text-slate-600">LATENCY: 24MS</span>
+<span class="font-bold">REPA_AGENT_OS // <span id="system-status">INITIALIZING...</span></span>
+<span class="text-slate-600">LATENCY: <span id="latency-ms">--</span>MS</span>
 <span class="text-slate-600">MODEL: V4-THETA</span>
 </div>
 <div class="flex items-center gap-4">
-<span class="glow-sm">AGENT_HEALTH: OPTIMAL</span>
+<span class="glow-sm">AGENT_HEALTH: <span id="agent-health">CHECKING...</span></span>
 <span class="material-symbols-outlined text-[10px]">terminal</span>
 </div>
 </footer>
-<script src="repa-app.js" defer></script>
+
+<script>
+const API_BASE = 'http://localhost:8000';
+
+let currentPrediction = null;
+let modelMetrics = null;
+let featureImportance = null;
+
+// ── Fetch helper ──────────────────────────────────────────────────────────────
+async function fetchAPI(endpoint, options) {
+  options = options || {};
+  const startTime = Date.now();
+  try {
+    const response = await fetch(API_BASE + endpoint, Object.assign({}, options, {
+      headers: Object.assign({ 'Content-Type': 'application/json' }, options.headers || {}),
+    }));
+    if (!response.ok) {
+      throw new Error('API ' + response.status + ': ' + response.statusText);
+    }
+    const data = await response.json();
+    document.getElementById('latency-ms').textContent = Date.now() - startTime;
+    return data;
+  } catch (err) {
+    console.error('fetchAPI error:', err);
+    document.getElementById('system-status').textContent = 'CONNECTION_FAILED';
+    document.getElementById('agent-health').textContent  = 'ERROR';
+    throw err;
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    // 1. Health
+    const health = await fetchAPI('/health');
+    document.getElementById('system-status').textContent =
+      health.status === 'ok' ? 'SYSTEM_READY' : 'DEGRADED';
+    document.getElementById('agent-health').textContent =
+      health.model_loaded ? 'OPTIMAL' : 'WAITING';
+
+    // 2. Side-load model info (optional)
+    modelMetrics      = await fetchAPI('/model/metrics').catch(function() { return null; });
+    featureImportance = await fetchAPI('/model/feature-importance').catch(function() { return null; });
+
+    // 3. Try fetching the latest existing prediction from DB first
+    //    This shows data from replay/other pages instead of always
+    //    predicting the same hardcoded post.
+    var postOut, prediction, shap;
+    try {
+      var latest = await fetchAPI('/predictions/latest');
+      postOut    = { id: latest.post_id, brand_name: latest.brand_name };
+      prediction = latest.prediction || {};
+      shap       = latest.shap       || {};
+      _lastSeenPostId = latest.post_id;
+      console.log('Deep-Dive loaded latest prediction from DB, post_id=' + latest.post_id);
+    } catch (latestErr) {
+      // No predictions in DB yet — generate one with a random sample
+      console.log('No existing predictions — generating a fresh one');
+      var samplePost = getRandomSamplePost();
+      var apiResponse = await fetchAPI('/predict', {
+        method: 'POST',
+        body: JSON.stringify(samplePost),
+      });
+      postOut    = apiResponse.post       || {};
+      prediction = apiResponse.prediction || {};
+      shap       = apiResponse.shap       || {};
+      _lastSeenPostId = postOut.id;
+    }
+
+    currentPrediction = { post: postOut, prediction: prediction, shap: shap };
+
+    // 4. Update header
+    renderHeader(postOut, prediction);
+
+    // 5. Populate SHAP panels
+    var topFeatures = (shap && Array.isArray(shap.top_features)) ? shap.top_features : [];
+    if (topFeatures.length > 0) {
+      populateSHAPWaterfall(topFeatures, shap.base_value || 0.0, prediction);
+      populateFeatureTable(topFeatures);
+    } else {
+      console.warn('No shap.top_features returned — static demo values retained.');
+    }
+
+  } catch (err) {
+    console.error('Deep-Dive init failed:', err);
+    showErrorState();
+  }
+}
+
+// ── Shared header renderer ────────────────────────────────────────────────────
+function renderHeader(postOut, prediction) {
+  var postId  = postOut.id ? '#' + String(postOut.id).padStart(4, '0') : '#DEMO-001';
+  var confRaw = typeof prediction.confidence === 'number' ? prediction.confidence : null;
+  var confPct = confRaw !== null ? (confRaw * 100).toFixed(1) : '--';
+  var brandTxt = postOut.brand_name ? ' // BRAND: ' + postOut.brand_name : '';
+
+  var idEl = document.getElementById('header-instance-id');
+  if (idEl) idEl.textContent = postId;
+  var confEl = document.getElementById('header-confidence');
+  if (confEl) confEl.textContent = confPct + '%';
+}
+
+// ── Random sample post generator ──────────────────────────────────────────────
+// Produces varied posts so the model returns different SHAP/predictions each time
+var _sampleBrands = [
+  'Nike', 'Adidas', 'Apple', 'Samsung', 'Coca-Cola', 'Pepsi',
+  'Amazon', 'Netflix', 'Tesla', 'Spotify', 'Airbnb', 'Uber',
+  'Starbucks', "McDonald's", 'Google', 'Microsoft',
+];
+var _sampleTexts = [
+  'Just launched our newest collection. Are you ready? 🔥 #NewDrop',
+  'Innovation is not a destination, it is a journey. Stay curious.',
+  'Big things are coming. You will not want to miss this. 👀',
+  'When passion meets purpose, extraordinary things happen.',
+  'Your weekend deserves the best. Treat yourself. ✨',
+  'We heard you. We listened. Here is what is next.',
+  'Community first. Always. 🙌 #Together',
+  'Behind every great product is an even greater team.',
+  'This is not just a product. It is a movement.',
+  'Real stories. Real people. Real impact. 💪',
+  'Breaking barriers and setting new standards every day.',
+  'The future is here and it starts with you. #Innovate',
+  'Celebrating 10 years of connecting people worldwide.',
+  'Your feedback shapes our next chapter. Thank you. ❤️',
+  'Sustainability is not optional. It is our mission. 🌱',
+  'Exclusive drop alert! Limited edition available now.',
+];
+var _sampleTags = [
+  ['AI', 'Innovation'], ['NewDrop', 'Fashion'], ['Tech', 'Future'],
+  ['Sustainability', 'Green'], ['Community', 'Together'], ['Launch', 'Exclusive'],
+  ['Sports', 'Fitness'], ['Music', 'Culture'], ['Food', 'Lifestyle'],
+];
+function getRandomSamplePost() {
+  var brand = _sampleBrands[Math.floor(Math.random() * _sampleBrands.length)];
+  var text  = _sampleTexts[Math.floor(Math.random() * _sampleTexts.length)];
+  var tags  = _sampleTags[Math.floor(Math.random() * _sampleTags.length)];
+  return {
+    text_content: text,
+    brand_name: brand,
+    hashtags: tags,
+    mentions: Math.random() > 0.5 ? ['@user' + Math.floor(Math.random() * 9000 + 1000)] : [],
+    has_image: Math.random() > 0.4,
+    followers_count: Math.floor(Math.random() * 9000000 + 50000),
+    timestamp: new Date().toISOString(),
+    hook_score: Math.round((Math.random() * 0.85 + 0.1) * 1000) / 1000,
+    style_composite_score: Math.round((Math.random() * 1.6 - 0.8) * 1000) / 1000,
+    collab_score: Math.round((Math.random() * 0.7) * 1000) / 1000,
+  };
+}
+
+  // ── Engagement score helper (mirrors repa-app.js engagementScore)
+  function _erScore(erLog) {
+    var v = Math.max(0, Number(erLog) || 0);
+    if (v >= 0.3) return Math.min(99.9, (v / 5.0) * 100);
+    var k = 8000, ceiling = Math.log1p(k * 0.003);
+    return Math.min(99.9, Math.max(0.1, Math.log1p(k * v) / ceiling * 100));
+  }
+
+  const erLogVal = typeof prediction.engagement_rate_log === 'number'
+    ? prediction.engagement_rate_log : 0;
+  const finalVal  = _erScore(erLogVal).toFixed(1);   // human-readable 0-100 score
+  const rawErDisp = erLogVal.toFixed(5);             // keep raw for tooltip
+
+  // Scale bars: use log scale so even tiny contributions (0.00001) get visible width
+  const maxAbs = Math.max.apply(null, features.map(function(f) {
+    return Math.abs(f.contribution || 0);
+  }).concat([1e-8]));
+  // Map max contribution → 38% bar width; use log scale for small values
+  function _barWidth(contrib) {
+    if (maxAbs < 1e-7) return 5;
+    var ratio = Math.abs(contrib) / maxAbs;   // 0..1
+    // sqrt compression so small values still get visible bars
+    return Math.max(1, Math.min(38, Math.sqrt(ratio) * 38));
+  }
+
+  let cursor = 25;
+  let html =
+    '<div class="flex items-center gap-4">' +
+      '<div class="w-32 text-right text-xs text-outline">BASE_VALUE</div>' +
+      '<div class="flex-1 h-8 flex items-center">' +
+        '<div class="w-1/4 h-1 bg-outline/20"></div>' +
+        '<div class="px-2 py-1 bg-surface-container-highest border border-outline/30 text-[10px]">E[f(X)] = ' +
+          parseFloat(baseValue).toFixed(5) +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  // Feature rows
+  features.forEach(function(feat) {
+    const contrib   = feat.contribution || 0;
+    const isPos     = feat.direction === 'positive' || contrib >= 0;
+    const barPct    = _barWidth(contrib);
+    const label     = feat.readable_label || feat.feature_name || 'Unknown';
+    const sign      = isPos ? '+' : '';
+    const colorBar  = isPos
+      ? 'bg-secondary-fixed/20 border-r border-secondary-fixed'
+      : 'bg-error/20 border-l border-error';
+    const colorText = isPos ? 'text-secondary-fixed' : 'text-error';
+    const leftPct   = isPos ? cursor : (cursor - barPct);
+
+    html +=
+      '<div class="flex items-center gap-4">' +
+        '<div class="w-32 text-right text-sm">' + label + '</div>' +
+        '<div class="flex-1 h-8 flex items-center relative">' +
+          '<div class="absolute h-full ' + colorBar + '" style="left:' +
+            leftPct.toFixed(1) + '%;width:' + barPct.toFixed(1) + '%">' +
+            '<div class="h-full w-full shimmer-bg opacity-50"></div>' +
+          '</div>' +
+          '<div class="absolute ' + colorText + ' text-sm" style="left:' +
+            (leftPct + barPct + 1).toFixed(1) + '%">' +
+            sign + contrib.toFixed(5) +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    cursor = isPos ? (cursor + barPct) : (cursor - barPct);
+  });
+
+  // Total prediction row — show human-readable score
+  const finalBarPct = Math.min(Math.max(cursor, 10), 90);
+  html +=
+    '<div class="pt-4 mt-4 border-t border-primary-container/10 flex items-center gap-4">' +
+      '<div class="w-32 text-right text-xs text-primary font-bold">ENGAGE_SCORE</div>' +
+      '<div class="flex-1 h-12 flex items-center relative">' +
+        '<div class="absolute left-0 h-2 bg-primary-container glow-cyan" style="width:' +
+          finalBarPct.toFixed(1) + '%"></div>' +
+        '<div class="absolute top-[-20px] font-bold text-primary-container text-lg" style="left:' +
+          Math.max(finalBarPct - 14, 0).toFixed(1) + '%">' +
+          'Score: ' + finalVal + ' <span class="text-xs text-outline">(er=' + rawErDisp + ')</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  container.innerHTML = html;
+  
+}
+
+// ── Feature Table ─────────────────────────────────────────────────────────────
+function populateFeatureTable(topFeatures) {
+  const tbody = document.querySelector('table tbody');
+  if (!tbody) return;
+  const features = topFeatures.slice(0, 6);
+  if (features.length === 0) return;
+
+  // Update column headers to match real data
+  const theadRow = document.querySelector('table thead tr');
+  if (theadRow) {
+    theadRow.innerHTML =
+      '<th class="px-6 py-4">Feature Name</th>' +
+      '<th class="px-6 py-4">Current Value</th>' +
+      '<th class="px-6 py-4">SHAP Contribution</th>' +
+      '<th class="px-6 py-4">Impact %</th>' +
+      '<th class="px-6 py-4">Status</th>';
+  }
+
+  tbody.innerHTML = '';
+  features.forEach(function(feat) {
+    const val      = typeof feat.current_value === 'number' ? feat.current_value.toFixed(4) : '--';
+    const contrib  = feat.contribution || 0;
+    const isPos    = feat.direction === 'positive' || contrib >= 0;
+    const isActive = Math.abs(contrib) > 0.0005;
+    const pct      = feat.contribution_pct != null ? feat.contribution_pct.toFixed(1) + '%' : '--';
+    const contribCls = isPos ? 'text-secondary-fixed' : 'text-error';
+    const statusCls  = isActive
+      ? 'bg-secondary-container/10 text-secondary-container'
+      : 'bg-outline/10 text-outline';
+    const sign = isPos ? '+' : '';
+
+    const row = document.createElement('tr');
+    row.className = 'hover:bg-primary-container/5 transition-colors';
+    row.innerHTML =
+      '<td class="px-6 py-4 text-on-surface font-medium">' + (feat.feature_name || '--') + '</td>' +
+      '<td class="px-6 py-4 text-slate-400">' + val + '</td>' +
+      '<td class="px-6 py-4 ' + contribCls + '">' + sign + contrib.toFixed(4) + '</td>' +
+      '<td class="px-6 py-4 text-slate-400">' + pct + '</td>' +
+      '<td class="px-6 py-4"><span class="px-2 py-0.5 rounded-full ' + statusCls + ' text-[10px]">' +
+        (isActive ? 'ACTIVE' : 'PRUNED') + '</span></td>';
+    tbody.appendChild(row);
+  });
+}
+
+// ── Error Banner ──────────────────────────────────────────────────────────────
+function showErrorState() {
+  document.getElementById('system-status').textContent = 'CONNECTION_FAILED';
+  document.getElementById('agent-health').textContent  = 'ERROR';
+  const main = document.querySelector('main');
+  if (main) {
+    const banner = document.createElement('div');
+    banner.className = 'bg-error/10 border border-error text-error p-4 rounded-lg m-6';
+    banner.innerHTML =
+      '<strong>Connection Failed:</strong> Cannot reach ' + API_BASE + '/health<br>' +
+      'Ensure the backend is running: <code>python api/main.py</code>';
+    main.insertBefore(banner, main.firstChild);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+// ── Polling fallback — updates panels when no WS data is flowing ──────────────
+// Calls GET /predictions/latest every 8 s.  When post_id differs from the one
+// currently displayed, all SHAP panels and the header are refreshed.
+let _lastSeenPostId = null;
+let _pollInterval   = null;
+
+function startPolling() {
+  if (_pollInterval) return;
+  _pollInterval = setInterval(pollLatest, 8000);
+}
+
+async function pollLatest() {
+  try {
+    const res = await fetch(API_BASE + '/predictions/latest');
+    if (!res.ok) return;
+    const data = await res.json();
+
+    // data: { post_id, brand_name, predicted_at, prediction, shap }
+    const postId     = data.post_id;
+    const prediction = data.prediction || {};
+    const shap       = data.shap       || {};
+
+    // Only refresh UI when we see a genuinely new prediction
+    if (postId === _lastSeenPostId) return;
+    _lastSeenPostId = postId;
+
+    console.log('[Poll] New prediction detected — post_id=' + postId + ' brand=' + data.brand_name);
+
+    // Merge into currentPrediction state
+    currentPrediction = {
+      post:       { id: postId, brand_name: data.brand_name },
+      prediction: prediction,
+      shap:       shap,
+    };
+
+    // Refresh header
+    var idEl = document.getElementById('header-instance-id');
+    if (idEl) { idEl.textContent = '#' + String(postId).padStart(4, '0'); flashEl(idEl); }
+
+    var confRaw = typeof prediction.confidence === 'number' ? prediction.confidence : null;
+    var confPct = confRaw !== null ? (confRaw * 100).toFixed(1) : '--';
+    var confEl  = document.getElementById('header-confidence');
+    if (confEl) { confEl.textContent = confPct + '%'; flashEl(confEl); }
+
+    // Refresh SHAP panels
+    var topFeatures = (shap && Array.isArray(shap.top_features)) ? shap.top_features : [];
+    if (topFeatures.length > 0) {
+      populateSHAPWaterfall(topFeatures, shap.base_value || 0.0, prediction);
+      populateFeatureTable(topFeatures);
+      var panel = document.querySelector('.space-y-4.font-data-point');
+      if (panel && panel.parentElement) { flashEl(panel.parentElement); }
+    }
+
+    // Update footer status
+    document.getElementById('system-status').textContent = 'LIVE_UPDATE';
+    setTimeout(function() {
+      var el = document.getElementById('system-status');
+      if (el) el.textContent = 'SYSTEM_READY';
+    }, 1500);
+
+  } catch (err) {
+    // Silently ignore — next poll will retry
+  }
+}
+
+// Start polling 1 s after page load (after init() finishes)
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(startPolling, 1000);
+});
+
+// ── WebSocket Live Stream ─────────────────────────────────────────────────────
+const WS_BASE = 'ws://localhost:8000';
+let _ws = null;
+let _wsRetryDelay = 2000;
+let _wsRetryTimer = null;
+let _pendingShap = null;  // buffer latest shap until prediction arrives
+
+function connectLiveStream() {
+  if (_ws && (_ws.readyState === WebSocket.OPEN || _ws.readyState === WebSocket.CONNECTING)) return;
+
+  const clientId = 'deep-dive-' + Math.random().toString(36).slice(2, 9);
+  _ws = new WebSocket(WS_BASE + '/live/stream/' + clientId);
+
+  _ws.onopen = function() {
+    console.log('[WS] Connected to live stream');
+    _wsRetryDelay = 2000;
+    // Subscribe to prediction channel only
+    _ws.send(JSON.stringify({ action: 'subscribe', channel: 'prediction', brand_filter: [] }));
+    // Show LIVE badge
+    var badge = document.getElementById('live-badge');
+    if (badge) { badge.style.display = 'flex'; }
+  };
+
+  _ws.onmessage = function(event) {
+    var msg;
+    try { msg = JSON.parse(event.data); } catch(e) { return; }
+    if (!msg || !msg.type) return;
+
+    if (msg.type === 'prediction') {
+      handleLivePrediction(msg.payload || {});
+    } else if (msg.type === 'shap') {
+      handleLiveShap(msg.payload || {});
+    } else if (msg.type === 'replay_tick') {
+      // replay_tick wraps both prediction + shap in one envelope
+      var tick = msg.payload || {};
+      if (tick.prediction) handleLivePrediction(tick.prediction);
+      if (tick.shap)       handleLiveShap(tick.shap);
+    }
+    // Ignore system/agent/alert
+  };
+
+  _ws.onclose = function(evt) {
+    console.warn('[WS] Disconnected (code=' + evt.code + '). Retrying in', _wsRetryDelay, 'ms');
+    var badge = document.getElementById('live-badge');
+    if (badge) { badge.style.display = 'none'; }
+    _wsRetryTimer = setTimeout(connectLiveStream, _wsRetryDelay);
+    _wsRetryDelay = Math.min(_wsRetryDelay * 2, 30000);
+  };
+
+  _ws.onerror = function(err) {
+    console.warn('[WS] Error:', err);
+    _ws.close();
+  };
+}
+
+// Called when a live prediction payload arrives
+// Payload shape: EngagementPrediction (flat)
+function handleLivePrediction(payload) {
+  if (!payload || !payload.brand_name) return;
+
+  // Update current prediction's prediction sub-object
+  if (currentPrediction) {
+    currentPrediction.prediction = Object.assign(currentPrediction.prediction || {}, payload);
+  } else {
+    currentPrediction = { post: {}, prediction: payload, shap: {} };
+  }
+
+  // Update header confidence
+  var confRaw = typeof payload.confidence === 'number' ? payload.confidence : null;
+  var confPct = confRaw !== null ? (confRaw * 100).toFixed(1) : '--';
+  var confEl  = document.getElementById('header-confidence');
+  if (confEl) { confEl.textContent = confPct + '%'; flashEl(confEl); }
+
+  // Update post ID if available
+  var postId = payload.post_id ? '#' + String(payload.post_id).padStart(4, '0') : null;
+  if (postId) {
+    var idEl = document.getElementById('header-instance-id');
+    if (idEl) { idEl.textContent = postId; }
+    if (currentPrediction.post) currentPrediction.post.id = payload.post_id;
+  }
+
+  // Update footer latency indicator
+  document.getElementById('latency-ms').textContent = '~WS';
+
+  // If we had a buffered shap for this post, render it now
+  if (_pendingShap && _pendingShap.post_id === payload.post_id) {
+    handleLiveShap(_pendingShap);
+    _pendingShap = null;
+  }
+}
+
+// Called when a live shap payload arrives
+// Payload shape: SHAPExplanation (flat, has top_features[])
+function handleLiveShap(payload) {
+  if (!payload || !Array.isArray(payload.top_features) || payload.top_features.length === 0) return;
+
+  // Buffer only if we have a KNOWN post_id mismatch (not when currentPrediction has no id yet)
+  var currentPostId = currentPrediction && currentPrediction.post && currentPrediction.post.id;
+  if (currentPostId && payload.post_id && currentPostId !== payload.post_id) {
+    _pendingShap = payload;
+    return;
+  }
+
+  if (currentPrediction) {
+    currentPrediction.shap = payload;
+  }
+
+  var prediction = (currentPrediction && currentPrediction.prediction) || {};
+  populateSHAPWaterfall(payload.top_features, payload.base_value || 0.0, prediction);
+  populateFeatureTable(payload.top_features);
+
+  // Flash waterfall panel to signal update
+  var panel = document.querySelector('.space-y-4.font-data-point');
+  if (panel && panel.parentElement) { flashEl(panel.parentElement); }
+}
+
+// Brief cyan flash on an element to signal a live update
+function flashEl(el) {
+  if (!el) return;
+  el.style.transition = 'box-shadow 0.15s ease';
+  el.style.boxShadow  = '0 0 12px rgba(0,209,255,0.6)';
+  setTimeout(function() { el.style.boxShadow = ''; }, 600);
+}
+
+// Start live stream after initial load
+document.addEventListener('DOMContentLoaded', function() {
+  // Small delay so init() finishes first
+  setTimeout(connectLiveStream, 800);
+});
+
+
+// ── Recalibrate System ────────────────────────────────────────────────────────
+async function recalibrateSystem() {
+  const btn = document.getElementById('btn-recalibrate');
+  if (btn) {
+    btn.textContent = 'RECALIBRATING...';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+  }
+  document.getElementById('system-status').textContent = 'RECALIBRATING...';
+
+  try {
+    // Re-run health check
+    const health = await fetchAPI('/health');
+    document.getElementById('system-status').textContent =
+      health.status === 'ok' ? 'SYSTEM_READY' : 'DEGRADED';
+    document.getElementById('agent-health').textContent =
+      health.model_loaded ? 'OPTIMAL' : 'WAITING';
+
+    // Re-run prediction with fresh timestamp
+    const freshPost = {
+      text_content: 'Just launched our new AI engagement prediction system! Machine learning unlocks social media patterns.',
+      brand_name: 'Nike',
+      hashtags: ['AI', 'MachineLearning', 'Innovation'],
+      mentions: [],
+      has_image: true,
+      followers_count: 125000,
+      timestamp: new Date().toISOString(),
+    };
+
+    const apiResponse = await fetchAPI('/predict', {
+      method: 'POST',
+      body: JSON.stringify(freshPost),
+    });
+    console.log('Recalibrated /predict response:', apiResponse);
+
+    const postOut    = apiResponse.post       || {};
+    const prediction = apiResponse.prediction || {};
+    const shap       = apiResponse.shap       || {};
+    currentPrediction = { post: postOut, prediction: prediction, shap: shap };
+
+    // Refresh header
+    const postId  = postOut.id ? '#' + String(postOut.id).padStart(4, '0') : '#DEMO-001';
+    const confRaw = typeof prediction.confidence === 'number' ? prediction.confidence : null;
+    const confPct = confRaw !== null ? (confRaw * 100).toFixed(1) : '--';
+    const headerP = document.querySelector('p.font-mono');
+    if (headerP) {
+      headerP.innerHTML =
+        'INSTANCE_ID: <span class="text-primary-container">' + postId + '</span>' +
+        ' // MODEL_CONFIDENCE: <span class="text-secondary-fixed" data-repa="deep-confidence">' + confPct + '%</span>';
+    }
+
+    // Refresh SHAP panels
+    const topFeatures = shap.top_features || [];
+    if (topFeatures.length > 0) {
+      populateSHAPWaterfall(topFeatures, shap.base_value || 0.0, prediction);
+      populateFeatureTable(topFeatures);
+    }
+
+    // Flash button success
+    if (btn) {
+      btn.textContent = 'RECALIBRATED ✓';
+      btn.style.background = '#00e383';
+      setTimeout(function() {
+        btn.textContent = 'RECALIBRATE_SYSTEM';
+        btn.style.background = '';
+        btn.disabled = false;
+        btn.style.opacity = '';
+      }, 1800);
+    }
+
+  } catch (err) {
+    console.error('Recalibrate failed:', err);
+    document.getElementById('system-status').textContent = 'RECALIBRATE_FAILED';
+    if (btn) {
+      btn.textContent = 'RECALIBRATE_SYSTEM';
+      btn.disabled = false;
+      btn.style.opacity = '';
+    }
+  }
+}
+</script>
 </body></html>

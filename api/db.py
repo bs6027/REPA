@@ -253,7 +253,7 @@ async def insert_prediction(
                 pred.engagement_rate_log,
                 pred.engagement_1h,
                 pred.engagement_6h,
-                pred.engagement_48h,
+                pred.engagement_30d,
                 pred.curve_shape.value,
                 pred.curve_adjustment_pct,
                 pred.confidence,
