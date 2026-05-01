@@ -209,34 +209,7 @@
       </div>
       <div id="repa-live-panel" hidden style="margin-top:10px;max-height:min(80vh,860px);overflow-y:auto;overflow-x:hidden;background:rgba(10,10,11,.92);border:1px solid rgba(0,209,255,.2);backdrop-filter:blur(20px);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.45);padding:18px 20px;box-sizing:border-box;word-break:break-word">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">
-          <div>
-            <div style="font-size:10px;letter-spacing:.18em;color:#00d1ff;text-transform:uppercase">Service Console</div>
-            <div id="repa-api-base" style="font-size:12px;color:#bbc9cf;margin-top:4px">Connecting...</div>
-          </div>
           <div id="repa-socket-pill" style="font-size:10px;padding:6px 10px;border-radius:9999px;background:rgba(91,255,161,.12);color:#5bffa1;border:1px solid rgba(91,255,161,.2)">offline</div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px">
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px">
-            <div style="font-size:10px;color:#859399;letter-spacing:.12em;text-transform:uppercase">Health</div>
-            <div id="repa-health" style="margin-top:6px;font-size:14px;font-weight:700">...</div>
-            <div id="repa-health-meta" style="margin-top:4px;font-size:11px;color:#bbc9cf">Awaiting backend</div>
-          </div>
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px">
-            <div style="font-size:10px;color:#859399;letter-spacing:.12em;text-transform:uppercase">Model</div>
-            <div id="repa-model" style="margin-top:6px;font-size:14px;font-weight:700">...</div>
-            <div id="repa-model-meta" style="margin-top:4px;font-size:11px;color:#bbc9cf">Loading metrics</div>
-          </div>
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px">
-            <div style="font-size:10px;color:#859399;letter-spacing:.12em;text-transform:uppercase">Agents</div>
-            <div id="repa-agents" style="margin-top:6px;font-size:14px;font-weight:700">...</div>
-            <div id="repa-agents-meta" style="margin-top:4px;font-size:11px;color:#bbc9cf">Monitoring live blending</div>
-          </div>
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px">
-            <div style="font-size:10px;color:#859399;letter-spacing:.12em;text-transform:uppercase">Replay</div>
-            <div id="repa-replay" style="margin-top:6px;font-size:14px;font-weight:700">...</div>
-            <div id="repa-replay-meta" style="margin-top:4px;font-size:11px;color:#bbc9cf">Dataset 2 stream</div>
-          </div>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
